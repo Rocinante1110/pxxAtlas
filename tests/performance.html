@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo performance check</title></head><body><div id="app"></div><output id="performance-evidence" hidden></output><script>
+// Local verification fixture only. Not part of the production entry point.
+const evidence = { started: performance.now(), longTasks: [], scrollSamples: [] };
+const output = document.querySelector('#performance-evidence');
+const publish = () => { output.textContent = JSON.stringify(evidence); };
+new PerformanceObserver(list => {
+  for (const e of list.getEntries()) evidence.longTasks.push({start:e.startTime,duration:e.duration});
+  publish();
+}).observe({type:'longtask',buffered:true});
+addEventListener('scroll', () => {
+  evidence.scrollSamples.push({time:performance.now(),y:scrollY});
+  publish();
+}, {passive:true});
+publish();
+</script><script type="module" src="/src/main.ts"></script></body></html>

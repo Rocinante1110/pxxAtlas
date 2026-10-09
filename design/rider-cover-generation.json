@@ -1,0 +1,8 @@
+{
+  "source": "G:/照片视频/新疆/照片/_DSC3134.JPG",
+  "prompt": "Create a high resolution 3840x2160 landscape 16:9 illustrated travel poster for a full-screen website cover, based on the attached grassland photograph. Reinterpret as clearly hand-painted animation background art / sophisticated gouache screenprint, NOT photorealism and NOT a photo with paper border. Broad simplified shapes, expressive hand-painted grass strokes, subtle ink grain, crisp deliberate edges. Preserve the simple diagonal green hill rising toward right, vast blue sky, exactly one small dark horse and one rider on the right around 66% across. Keep their recognizable silhouette and scale relationship, not close-up. No invented mountains, buildings or additional people. Sky fills upper 60%, hill lower 40%; gentle azure and teal sky, olive and bright meadow greens, sparse golden flower marks. Large quiet sky at upper left for website title overlay. Full bleed cinematic expansive composition, no frame, no torn-photo collage, no typography, no logos, no watermark, no text. A designed illustrated poster with visibly stylized painted textures and confident color blocks; not an oil-photo filter. Render native 4K 3840x2160 if supported, preserve high-resolution detail.",
+  "actualWidth": 1672,
+  "actualHeight": 941,
+  "native4k": false,
+  "output": "design/15-rider-illustrated-cover.png"
+}

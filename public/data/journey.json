@@ -1,0 +1,533 @@
+{
+  "title": "北疆",
+  "dates": "2026.06.13 — 06.20",
+  "chapters": [
+    {
+      "id": "sayram",
+      "title": "赛里木湖",
+      "date": "6 月 13—14 日",
+      "subtitle": "湖岸与沿途",
+      "center": [
+        81.14,
+        44.68
+      ],
+      "locationPrecision": "chapter",
+      "photos": [
+        {
+          "id": "P061",
+          "src": "/media/journey/P061.webp",
+          "width": 2000,
+          "height": 1506,
+          "alt": "花海、湖水和天幕",
+          "caption": "花海、湖水和天幕",
+          "gps": [
+            81.08948888888888,
+            44.70826944444445
+          ],
+          "locationBasis": "照片定位",
+          "role": "opening"
+        },
+        {
+          "id": "P059",
+          "src": "/media/journey/P059.webp",
+          "width": 1205,
+          "height": 1600,
+          "alt": "湖边的人",
+          "caption": "湖边的人",
+          "gps": [
+            81.09004444444444,
+            44.7072
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        },
+        {
+          "id": "P066",
+          "src": "/media/journey/P066.webp",
+          "width": 2000,
+          "height": 1500,
+          "alt": "车窗里的湖景",
+          "caption": "车窗里的湖景",
+          "gps": [
+            81.08939722222222,
+            44.70823611111111
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        },
+        {
+          "id": "P006",
+          "src": "/media/journey/P006.webp",
+          "width": 2000,
+          "height": 1333,
+          "alt": "同行者的合影",
+          "caption": "同行者的合影",
+          "gps": null,
+          "locationBasis": "用户确认地点",
+          "role": "photo"
+        },
+        {
+          "id": "P145",
+          "src": "/media/journey/P145.webp",
+          "width": 900,
+          "height": 1600,
+          "alt": "车内片段",
+          "caption": "车内片段",
+          "gps": [
+            81.14116100000001,
+            44.72946
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        }
+      ],
+      "poster": {
+        "src": "/media/journey/poster-sayram.webp",
+        "width": 971,
+        "height": 1619,
+        "alt": "赛里木湖 - paper collage poster"
+      }
+    },
+    {
+      "id": "xiata",
+      "title": "夏塔",
+      "date": "6 月 15 日",
+      "subtitle": "雪山、松林与同行的人",
+      "center": [
+        80.833,
+        42.468
+      ],
+      "locationPrecision": "chapter",
+      "photos": [
+        {
+          "id": "P079",
+          "src": "/media/journey/P079.webp",
+          "width": 2000,
+          "height": 1125,
+          "alt": "雪峰与松林",
+          "caption": "雪峰与松林",
+          "gps": [
+            80.83346666666667,
+            42.467058333333334
+          ],
+          "locationBasis": "照片定位",
+          "role": "opening"
+        },
+        {
+          "id": "P072",
+          "src": "/media/journey/P072.webp",
+          "width": 2000,
+          "height": 1125,
+          "alt": "林间合影",
+          "caption": "林间合影",
+          "gps": [
+            80.828975,
+            42.471192
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        },
+        {
+          "id": "P087",
+          "src": "/media/journey/P087.webp",
+          "width": 1687,
+          "height": 3000,
+          "alt": "大家趴在树干上的合影",
+          "caption": "大家趴在树干上的合影",
+          "gps": [
+            80.835055,
+            42.465617
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        },
+        {
+          "id": "P083",
+          "src": "/media/journey/P083.webp",
+          "width": 2000,
+          "height": 1500,
+          "alt": "雪山前的休息时刻",
+          "caption": "雪山前的休息时刻",
+          "gps": [
+            80.835055,
+            42.465617
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        },
+        {
+          "id": "P084",
+          "src": "/media/journey/P084.webp",
+          "width": 900,
+          "height": 1600,
+          "alt": "石间的小动物",
+          "caption": "石间的小动物",
+          "gps": [
+            80.83663055555554,
+            42.46350555555556
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        },
+        {
+          "id": "P092",
+          "src": "/media/journey/P092.webp",
+          "width": 2000,
+          "height": 900,
+          "alt": "离开夏塔后，昭苏至特克斯途中遇见彩虹",
+          "caption": "离开夏塔后，昭苏至特克斯途中遇见彩虹",
+          "gps": [
+            81.4269388888889,
+            42.95080277777778
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        }
+      ],
+      "poster": {
+        "src": "/media/journey/poster-xiata.webp",
+        "width": 971,
+        "height": 1619,
+        "alt": "夏塔 - paper collage poster"
+      }
+    },
+    {
+      "id": "kalajun",
+      "title": "喀拉峻",
+      "date": "6 月 16 日",
+      "subtitle": "草原与远山",
+      "center": [
+        82.197,
+        43.022
+      ],
+      "locationPrecision": "chapter",
+      "photos": [
+        {
+          "id": "P102",
+          "src": "/media/journey/P102.webp",
+          "width": 2000,
+          "height": 900,
+          "alt": "草原上的光影",
+          "caption": "草原上的光影",
+          "gps": [
+            82.19600277777778,
+            43.022483333333334
+          ],
+          "locationBasis": "照片定位",
+          "role": "opening"
+        },
+        {
+          "id": "P103",
+          "src": "/media/journey/P103.webp",
+          "width": 2000,
+          "height": 900,
+          "alt": "四个人，四部手机",
+          "caption": "四个人，四部手机",
+          "gps": [
+            82.19673333333334,
+            43.022058333333334
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        },
+        {
+          "id": "P100",
+          "src": "/media/journey/P100.webp",
+          "width": 900,
+          "height": 1600,
+          "alt": "草坡下的森林",
+          "caption": "草坡下的森林",
+          "gps": [
+            82.19166944444444,
+            43.02503611111111
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        },
+        {
+          "id": "P024",
+          "src": "/media/journey/P024.webp",
+          "width": 2000,
+          "height": 1125,
+          "alt": "骑马经过草原",
+          "caption": "骑马经过草原",
+          "gps": null,
+          "locationBasis": "用户确认地点",
+          "role": "photo"
+        },
+        {
+          "id": "P110",
+          "src": "/media/journey/P110.webp",
+          "width": 2000,
+          "height": 902,
+          "alt": "沿着草原小路",
+          "caption": "沿着草原小路",
+          "gps": [
+            82.2145,
+            43.009236111111115
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        },
+        {
+          "id": "P143",
+          "src": "/media/journey/P143.webp",
+          "width": 2000,
+          "height": 1333,
+          "alt": "猎鹰台留影",
+          "caption": "猎鹰台留影",
+          "gps": null,
+          "locationBasis": "用户确认地点",
+          "role": "photo"
+        }
+      ],
+      "poster": {
+        "src": "/media/journey/poster-kalajun.webp",
+        "width": 971,
+        "height": 1619,
+        "alt": "喀拉峻 - paper collage poster"
+      }
+    },
+    {
+      "id": "tekes",
+      "title": "特克斯湖",
+      "date": "6 月 17 日",
+      "subtitle": "恰甫其海",
+      "center": [
+        82.42814,
+        43.2331
+      ],
+      "locationPrecision": "chapter",
+      "photos": [
+        {
+          "id": "P115",
+          "src": "/media/journey/P115.webp",
+          "width": 2000,
+          "height": 902,
+          "alt": "特克斯湖，也叫恰甫其海",
+          "caption": "特克斯湖，也叫恰甫其海",
+          "gps": null,
+          "locationBasis": "用户确认地点",
+          "role": "opening"
+        }
+      ],
+      "poster": {
+        "src": "/media/journey/poster-tekes.webp",
+        "width": 971,
+        "height": 1619,
+        "alt": "特克斯湖 - paper collage poster"
+      }
+    },
+    {
+      "id": "kurdening",
+      "title": "库尔德宁",
+      "date": "6 月 17 日",
+      "subtitle": "林间与溪流",
+      "center": [
+        82.978889,
+        43.070833
+      ],
+      "locationPrecision": "chapter",
+      "photos": [
+        {
+          "id": "P116",
+          "src": "/media/journey/P116.webp",
+          "width": 2000,
+          "height": 902,
+          "alt": "山谷里的花",
+          "caption": "山谷里的花",
+          "gps": null,
+          "locationBasis": "用户确认地点",
+          "role": "opening"
+        },
+        {
+          "id": "P032",
+          "src": "/media/journey/P032.webp",
+          "width": 2000,
+          "height": 1125,
+          "alt": "林间溪流",
+          "caption": "林间溪流",
+          "gps": null,
+          "locationBasis": "用户确认地点",
+          "role": "photo"
+        },
+        {
+          "id": "P036",
+          "src": "/media/journey/P036.webp",
+          "width": 2000,
+          "height": 1125,
+          "alt": "骑马时的影子",
+          "caption": "骑马时的影子",
+          "gps": null,
+          "locationBasis": "用户确认地点",
+          "role": "photo"
+        },
+        {
+          "id": "P119",
+          "src": "/media/journey/P119.webp",
+          "width": 900,
+          "height": 1600,
+          "alt": "溪边的狗与马",
+          "caption": "溪边的狗与马",
+          "gps": null,
+          "locationBasis": "用户确认地点",
+          "role": "photo"
+        },
+        {
+          "id": "P123",
+          "src": "/media/journey/P123.webp",
+          "width": 2000,
+          "height": 1125,
+          "alt": "库尔德宁沿途的晚光",
+          "caption": "库尔德宁沿途的晚光",
+          "gps": [
+            82.90881666666667,
+            43.24695277777778
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        }
+      ],
+      "poster": {
+        "src": "/media/journey/poster-kurdening.webp",
+        "width": 972,
+        "height": 1619,
+        "alt": "库尔德宁 - paper collage poster"
+      }
+    },
+    {
+      "id": "duku",
+      "title": "独库公路",
+      "date": "6 月 18 日",
+      "subtitle": "一路向南",
+      "center": [
+        83.72,
+        42.9
+      ],
+      "locationPrecision": "chapter",
+      "photos": [
+        {
+          "id": "P126",
+          "src": "/media/journey/P126.webp",
+          "width": 2000,
+          "height": 902,
+          "alt": "山间弯道",
+          "caption": "山间弯道",
+          "gps": [
+            84.36652777777778,
+            43.168299999999995
+          ],
+          "locationBasis": "照片定位",
+          "role": "opening"
+        },
+        {
+          "id": "P127",
+          "src": "/media/journey/P127.webp",
+          "width": 2000,
+          "height": 902,
+          "alt": "草原公路",
+          "caption": "草原公路",
+          "gps": [
+            83.7176638888889,
+            42.89564722222222
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        },
+        {
+          "id": "P131",
+          "src": "/media/journey/P131.webp",
+          "width": 2000,
+          "height": 900,
+          "alt": "山谷中的道路",
+          "caption": "山谷中的道路",
+          "gps": [
+            83.65930555555556,
+            42.615183333333334
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        }
+      ],
+      "poster": {
+        "src": "/media/journey/poster-duku.webp",
+        "width": 971,
+        "height": 1619,
+        "alt": "独库公路 - paper collage poster"
+      }
+    },
+    {
+      "id": "epilogue",
+      "title": "街巷与归途",
+      "date": "6 月 19—20 日",
+      "subtitle": "库车花帽巷 · 前往博斯腾湖途中",
+      "center": [
+        85.053346,
+        41.8089485
+      ],
+      "locationPrecision": "chapter",
+      "photos": [
+        {
+          "id": "P132",
+          "src": "/media/journey/P132.webp",
+          "width": 900,
+          "height": 1600,
+          "alt": "库车花帽巷",
+          "caption": "库车花帽巷",
+          "gps": [
+            82.92762777777779,
+            41.71649444444445
+          ],
+          "locationBasis": "照片定位",
+          "role": "opening"
+        },
+        {
+          "id": "P133",
+          "src": "/media/journey/P133.webp",
+          "width": 2000,
+          "height": 1125,
+          "alt": "前往博斯腾湖途中",
+          "caption": "前往博斯腾湖途中",
+          "gps": [
+            87.17906388888889,
+            41.901402777777776
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        }
+      ],
+      "poster": {
+        "src": "/media/journey/poster-bosten.webp",
+        "width": 971,
+        "height": 1619,
+        "alt": "前往博斯腾湖 - paper collage poster"
+      }
+    }
+  ],
+  "mapNote": "地点连线示意，非行车轨迹；无坐标照片仅关联地点范围。",
+  "referenceSources": [
+    {
+      "chapter": "tekes",
+      "source": "https://mapcarta.com/N12925114901",
+      "underlying": "OpenStreetMap node 12925114901",
+      "use": "区域展示参照，不是用户拍摄点"
+    },
+    {
+      "chapter": "kurdening",
+      "source": "https://sthjt.xinjiang.gov.cn/xjepd/hjyxpjsl/202210/10d87cdfccd34b839422ec8b0c889ad0/files/G219%E7%BA%BF%E6%98%AD%E8%8B%8F_%E6%B8%A9%E5%AE%BF%E5%85%AC%E8%B7%AF%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE%E7%8E%AF%E8%AF%84%EF%BC%88%E9%80%81%E5%AE%A1%E7%A8%BF%EF%BC%89%281%29.pdf",
+      "use": "遗产片区参考坐标，不是用户拍摄点"
+    }
+  ],
+  "coverPoster": "/media/journey/cover-rider-illustrated.webp",
+  "coverPosterWidth": 1672,
+  "coverPosterHeight": 941,
+  "coverPosterAlt": "草坡与骑马的人，手绘旅行海报",
+  "opening": {
+    "heading": "一路向远方",
+    "paragraphs": [
+      "把沿途的风景，与同行的时光，留在这里。",
+      "从湖岸到草原，再沿着山路往前。接下来的照片，记下了这一路。"
+    ],
+    "provisional": true
+  }
+}

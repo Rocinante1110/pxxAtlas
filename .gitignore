@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+*.log
+# Local originals, location-review material, and reproducible terrain cache
+assets/
+archive/
+# High-resolution generated artwork stays local; web assets are versioned
+design/*.png
+# Original-file inventories contain local paths and precise source metadata
+public/media/sources.json
+public/media/kalajun-sources.json
+public/media/journey/sources.json
+__pycache__/
+*.pyc

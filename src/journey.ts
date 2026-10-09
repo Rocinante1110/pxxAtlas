@@ -1,0 +1,39 @@
+export type Coordinate = [number, number];
+export interface JourneyPhoto {
+  id: string; src: string; width: number; height: number; alt: string; caption: string;
+  gps: Coordinate | null; locationBasis: string; role: 'opening' | 'photo';
+}
+export interface Chapter {
+  id: string; title: string; date: string; subtitle: string; center: Coordinate;
+  locationPrecision: 'photo-gps' | 'chapter'; photos: JourneyPhoto[];
+  poster?: { src: string; width: number; height: number; alt: string };
+}
+export interface Journey {
+  title: string; dates: string; coverPoster?: string;
+  coverPosterWidth?: number; coverPosterHeight?: number; coverPosterAlt?: string;
+  opening?: { heading: string; paragraphs: string[]; provisional?: boolean };
+  chapters: Chapter[];
+}
+export interface ReadingBounds { top: number; height: number }
+export const bounded = (value: number) => Math.min(1, Math.max(0, value));
+/** Reading follows actual document positions, including images with different aspect ratios. */
+export function readingPosition(bounds: ReadingBounds[], readingY: number) {
+  if (!bounds.length) return { index: 0, local: 0 };
+  let index = bounds.findIndex(bound => readingY < bound.top + bound.height);
+  if (index < 0) index = bounds.length - 1;
+  return { index, local: bounded((readingY - bounds[index].top) / Math.max(1, bounds[index].height)) };
+}
+/** Camera progress is not an inferred photo location or a driving track. */
+export function cameraProgress(chapter: number, local: number, count: number) {
+  if (count < 2) return 0;
+  const reading = bounded(local);
+  const departure = bounded((reading - .75) / .25);
+  const easedDeparture = departure * departure * (3 - 2 * departure);
+  // A quiet drift while viewing photos, then a smooth journey to the next area.
+  return bounded((chapter + .08 * reading + .92 * easedDeparture) / (count - 1));
+}
+
+/** Keep bookmarks from the two former ending chapters usable. */
+export function canonicalChapterId(id: string) {
+  return id === 'kuqa' || id === 'bosten' ? 'epilogue' : id;
+}

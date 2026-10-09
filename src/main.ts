@@ -1,0 +1,135 @@
+import './style.css';
+import { StoryMap } from './map';
+import { followProgress } from './motion';
+import { readingPosition, cameraProgress, canonicalChapterId } from './journey';
+import type { Journey, JourneyPhoto, ReadingBounds } from './journey';
+
+const root = document.querySelector<HTMLDivElement>('#app');
+if (!root) throw new Error('Missing app root');
+// The document is populated asynchronously; native restoration would run while it is empty.
+history.scrollRestoration = 'manual';
+const readingStorageKey = `journey-reading:${location.pathname}${location.search}`;
+function savedReadingY(): number | null {
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (navigation?.type !== 'reload' && navigation?.type !== 'back_forward') return null;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(readingStorageKey) ?? 'null') as { y?: number; hash?: string } | null;
+    return saved?.hash === location.hash && typeof saved.y === 'number' && Number.isFinite(saved.y) ? Math.max(0, saved.y) : null;
+  } catch { return null; }
+}
+const escape = (text: string) => text.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] ?? c));
+function photo(p: JourneyPhoto, eager = false) {
+  return `<figure class="photo ${p.height > p.width ? 'portrait' : 'landscape'}"><img src="${escape(p.src)}" alt="${escape(p.alt)}" width="${p.width}" height="${p.height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async"><span class="media-fallback" hidden>这张照片暂时无法加载</span></figure>`;
+}
+
+async function start() {
+  const response = await fetch('/data/journey.json');
+  if (!response.ok) throw new Error('Journey unavailable');
+  const data = await response.json() as Journey;
+  if (!data.chapters?.length || data.chapters.some(c => !c.photos?.length)) throw new Error('Empty journey');
+  const cover = data.chapters.find(c => c.title.includes('喀拉峻'))?.photos.find(p => p.role === 'opening') ?? data.chapters[0].photos[0];
+  const coverMarkup = data.coverPoster ? `<figure class="photo poster-cover"><img src="${escape(data.coverPoster)}" alt="${escape(data.coverPosterAlt ?? '北疆旅行插画海报')}" width="${data.coverPosterWidth ?? 1672}" height="${data.coverPosterHeight ?? 941}" decoding="async"><span class="media-fallback" hidden>封面暂时无法加载</span></figure>` : photo(cover, true);
+  if (!root) return;
+  root.innerHTML = `
+    <header class="site-header"><a class="wordmark" href="#top">北疆<span>旅行影像 / 2026</span></a><a href="#journey">沿途 <span>↓</span></a></header>
+    <main><section class="cover ${data.coverPoster ? 'has-poster' : ''}" id="top" aria-labelledby="cover-title"><div class="cover-title"><p class="eyebrow">新疆 · 自驾旅行</p><h1 id="cover-title">${escape(data.title)}</h1><p class="cover-date">${escape(data.dates)}</p></div><div class="cover-image">${coverMarkup}</div><div class="cover-bottom"><span>一路所见</span><a href="#opening">开始浏览 ↓</a></div></section>
+    <section id="opening" class="opening-note" aria-labelledby="opening-title"><p class="eyebrow">出发之前</p><h2 id="opening-title">${escape(data.opening?.heading ?? "一路向远方")}</h2>${(data.opening?.paragraphs ?? ["把沿途的风景，与同行的时光，留在这里。"]).map(p => `<p>${escape(p)}</p>`).join('')}<a href="#journey" aria-label="继续浏览旅程">↓</a></section>
+    <section class="journey" id="journey" aria-label="旅行照片与联动地图"><div class="story-column">${data.chapters.map((c, ci) => `
+      <section class="chapter" id="${escape(c.id)}" aria-labelledby="title-${escape(c.id)}" data-chapter="${ci}">
+        <article class="photo-section chapter-opening ${c.poster ? 'has-chapter-poster' : ''}" data-chapter-index="${ci}">
+          <div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)}</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>
+          ${c.poster ? `<figure class="photo chapter-poster"><img src="${escape(c.poster.src)}" alt="${escape(c.poster.alt)}" width="${c.poster.width}" height="${c.poster.height}" loading="lazy" decoding="async"><span class="media-fallback" hidden>海报暂时无法加载</span></figure>` : ''}
+        </article>
+        ${c.photos.map((p, pi) => `<article class="photo-section" data-chapter-index="${ci}" data-photo-index="${pi}">
+          <div class="photo-layout">${photo(p)}</div>
+          <div class="photo-caption"><p>${escape(p.caption)}</p></div>
+        </article>`).join('')}
+      </section>`).join('')}</div>
+      <aside class="map-side" aria-label="随阅读联动的行程地图"><div class="map-heading"><div><p class="eyebrow">沿途地点</p><h2 class="map-title"></h2></div><span class="north">↑<small>北</small></span></div><div class="map-canvas"><svg class="story-map" role="img" aria-label="旅行地点连线示意，非实际行车轨迹"></svg><p class="map-fallback" role="status" hidden></p></div><p class="map-disclaimer">地点与连线为行程示意</p><nav class="chapter-nav" aria-label="跳转章节">${data.chapters.map(c => `<a href="#${escape(c.id)}" title="${escape(c.title)}">${escape(c.title)}</a>`).join('')}</nav><div class="map-footer"><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a></span><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noreferrer">地形 Mapzen · USGS · NOAA</a></div><div class="reading-track"><span></span></div></aside>
+    </section><footer class="ending"><p class="eyebrow">${escape(data.dates)}</p><h2>北疆</h2><p>照片留住的，是这一路。</p><a href="#top">回到封面 ↑</a></footer></main>`;
+
+  const get = <T extends Element>(selector: string): T => {
+    const node = document.querySelector<T>(selector);
+    if (!node) throw new Error(`Missing ${selector}`);
+    return node;
+  };
+  const sections = [...document.querySelectorAll<HTMLElement>('.photo-section')];
+  const chapters = [...document.querySelectorAll<HTMLElement>('.chapter')];
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.chapter-nav a')];
+  const map = new StoryMap(get<SVGSVGElement>('.story-map'), get<HTMLElement>('.map-fallback'), data.chapters);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let sectionBounds: ReadingBounds[] = []; let chapterBounds: ReadingBounds[] = []; let frame = 0; let last = -1;
+  let displayedProgress: number | null = null; let previousTime = 0;
+  const measure = () => {
+    const bounds = (node: HTMLElement) => ({ top: node.getBoundingClientRect().top + scrollY, height: node.offsetHeight });
+    sectionBounds = sections.map(bounds); chapterBounds = chapters.map(bounds);
+  };
+  const render = (time = performance.now()) => {
+    frame = 0;
+    const readingY = scrollY + innerHeight * .4;
+    const current = readingPosition(sectionBounds, readingY);
+    const node = sections[current.index];
+    const ci = Number(node.dataset.chapterIndex);
+    const c = data.chapters[ci];
+    const chapter = readingPosition(chapterBounds, readingY);
+    const progress = cameraProgress(chapter.index, chapter.local, data.chapters.length);
+    if (last !== ci) {
+      last = ci;
+      const title = get<HTMLElement>('.map-title');
+      title.textContent = c.title;
+      if (!motion.matches) { title.getAnimations().forEach(animation => animation.cancel()); title.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 300 }); }
+      links.forEach((link, index) => { link.classList.toggle('active', index === ci); if (index === ci) link.setAttribute('aria-current', 'step'); else link.removeAttribute('aria-current'); });
+    }
+    displayedProgress = displayedProgress === null || motion.matches ? progress : followProgress(displayedProgress, progress, previousTime ? time - previousTime : 16);
+    previousTime = time;
+    map.update(displayedProgress, ci, motion.matches);
+    map.connect(node.querySelector<HTMLImageElement>('.photo-layout img'), ci);
+    if (displayedProgress !== progress) frame = requestAnimationFrame(render);
+    else previousTime = 0;
+    get<HTMLElement>('.reading-track span').style.transform = `scaleX(${(current.index + current.local) / sections.length})`;
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(render); };
+  const restoreAnchor = () => {
+    if (!location.hash) { scrollTo({ top: 0, behavior: 'instant' }); return; }
+    try { document.getElementById(canonicalChapterId(decodeURIComponent(location.hash.slice(1))))?.scrollIntoView({ behavior: 'instant' }); }
+    catch { /* An invalid URL fragment should not prevent reading the journey. */ }
+  };
+  measure(); map.resize(); render(); void map.load();
+  const legacyAnchor = ['kuqa', 'bosten'].includes(location.hash.slice(1));
+  const restoreY = legacyAnchor ? null : savedReadingY();
+  requestAnimationFrame(() => {
+    if (restoreY !== null) {
+      scrollTo({ top: restoreY, behavior: 'instant' });
+    } else if (location.hash) {
+      restoreAnchor();
+    }
+    // Loading a saved position is restoration, not a journey from the cover.
+    displayedProgress = null; previousTime = 0;
+    measure(); schedule();
+  });
+  addEventListener('pagehide', () => {
+    try { sessionStorage.setItem(readingStorageKey, JSON.stringify({ y: scrollY, hash: location.hash })); }
+    catch { /* Storage can be disabled; chapter links still restore without it. */ }
+  });
+  // Manual scroll restoration also applies to Back/Forward between same-page chapters.
+  // popstate handles those traversals without intercepting ordinary smooth anchor clicks.
+  addEventListener('popstate', () => {
+    restoreAnchor(); measure(); schedule();
+  });
+  addEventListener('hashchange', () => {
+    if (['kuqa', 'bosten'].includes(location.hash.slice(1))) { restoreAnchor(); measure(); schedule(); }
+  });
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', () => { measure(); map.resize(); schedule(); });
+  addEventListener('pageshow', () => { measure(); schedule(); });
+  motion.addEventListener('change', schedule);
+  const observer = new ResizeObserver(() => { measure(); schedule(); });
+  observer.observe(get<HTMLElement>('.story-column'));
+  for (const img of document.querySelectorAll<HTMLImageElement>('.photo img')) {
+    const fail = () => { img.hidden = true; const fallback = img.parentElement?.querySelector<HTMLElement>('.media-fallback'); if (fallback) fallback.hidden = false; };
+    img.addEventListener('error', fail);
+    if (img.complete && !img.naturalWidth) fail();
+  }
+}
+root.innerHTML = '<p class="loading-message" role="status">正在打开旅行影像…</p>';
+void start().catch(() => { root.innerHTML = '<div class="loading-message"><h1>旅行影像暂时无法打开</h1><p>请检查本地服务后刷新页面。</p><button onclick="location.reload()">重新加载</button></div>'; });

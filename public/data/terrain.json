@@ -1,0 +1,18 @@
+{
+  "bounds": [
+    73.125,
+    36.59788913307021,
+    92.8125,
+    50.73645513701065
+  ],
+  "image": "/data/terrain.webp",
+  "zoom": 7,
+  "accessed": "2026-10-09",
+  "terrainSource": "https://registry.opendata.aws/terrain-tiles/",
+  "terrainAttribution": "Mapzen; SRTM/GMTED2010 courtesy of USGS; ETOPO1 NOAA",
+  "terrainLicense": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+  "waterSource": "https://github.com/nvkelso/natural-earth-vector",
+  "waterLicense": "https://www.naturalearthdata.com/about/terms-of-use/",
+  "waterAttribution": "Made with Natural Earth (public domain)",
+  "processing": "Decoded Terrarium elevation, Mercator mosaic, muted hillshade with exaggerated illumination; geographic features unchanged. Regional illustration, not navigation."
+}
