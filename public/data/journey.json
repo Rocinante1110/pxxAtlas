@@ -1,5 +1,5 @@
 {
-  "title": "北疆",
+  "title": "新疆",
   "dates": "2026.06.13 — 06.20",
   "chapters": [
     {
@@ -518,16 +518,35 @@
       "use": "遗产片区参考坐标，不是用户拍摄点"
     }
   ],
-  "coverPoster": "/media/journey/cover-rider-illustrated.webp",
-  "coverPosterWidth": 1672,
-  "coverPosterHeight": 941,
-  "coverPosterAlt": "草坡与骑马的人，手绘旅行海报",
   "opening": {
-    "heading": "一路向远方",
+    "heading": "从准备出发开始",
     "paragraphs": [
-      "把沿途的风景，与同行的时光，留在这里。",
-      "从湖岸到草原，再沿着山路往前。接下来的照片，记下了这一路。"
+      "先把想去的地方写进行程，再把需要的东西放进行李。",
+      "这趟旅行，就从这些小小的准备开始。"
     ],
     "provisional": true
+  },
+  "cover": {
+    "src": "/media/journey/cover-valley-photo.webp",
+    "width": 2275,
+    "height": 1279,
+    "alt": "山谷、松林与花海",
+    "kind": "photo"
+  },
+  "prologue": {
+    "preparation": {
+      "src": "/media/journey/prologue-preparation.webp",
+      "width": 2400,
+      "height": 1676,
+      "alt": "出发前整理的行程与随身物品",
+      "caption": "行程与行李，先于脚步出发。"
+    },
+    "flight": {
+      "src": "/media/journey/prologue-flight.webp",
+      "width": 2560,
+      "height": 1928,
+      "alt": "飞机上拍下的雪山",
+      "caption": "舷窗之外，雪山铺展开来。"
+    }
   }
 }

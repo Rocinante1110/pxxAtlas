@@ -18,7 +18,7 @@ function savedReadingY(): number | null {
   } catch { return null; }
 }
 const escape = (text: string) => text.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] ?? c));
-function photo(p: JourneyPhoto, eager = false) {
+function photo(p: Pick<JourneyPhoto, 'src' | 'width' | 'height' | 'alt'>, eager = false) {
   return `<figure class="photo ${p.height > p.width ? 'portrait' : 'landscape'}"><img src="${escape(p.src)}" alt="${escape(p.alt)}" width="${p.width}" height="${p.height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async"><span class="media-fallback" hidden>这张照片暂时无法加载</span></figure>`;
 }
 
@@ -28,12 +28,19 @@ async function start() {
   const data = await response.json() as Journey;
   if (!data.chapters?.length || data.chapters.some(c => !c.photos?.length)) throw new Error('Empty journey');
   const cover = data.chapters.find(c => c.title.includes('喀拉峻'))?.photos.find(p => p.role === 'opening') ?? data.chapters[0].photos[0];
-  const coverMarkup = data.coverPoster ? `<figure class="photo poster-cover"><img src="${escape(data.coverPoster)}" alt="${escape(data.coverPosterAlt ?? '北疆旅行插画海报')}" width="${data.coverPosterWidth ?? 1672}" height="${data.coverPosterHeight ?? 941}" decoding="async"><span class="media-fallback" hidden>封面暂时无法加载</span></figure>` : photo(cover, true);
+  const coverAsset = data.cover ?? (data.coverPoster ? { src: data.coverPoster, width: data.coverPosterWidth ?? 1672, height: data.coverPosterHeight ?? 941, alt: data.coverPosterAlt ?? '新疆旅行海报', kind: 'poster' as const } : null);
+  const coverMarkup = photo(coverAsset ?? cover, true);
+  const openingParagraphs = (data.opening?.paragraphs ?? ['把沿途的风景，与同行的时光，留在这里。']).map(p => `<p>${escape(p)}</p>`).join('');
+  const openingMarkup = data.prologue ? `
+    <section id="opening" class="prologue" aria-labelledby="opening-title">
+      <div class="prologue-preparation"><div class="prologue-copy"><p class="eyebrow">序章 · 出发之前</p><h2 id="opening-title">${escape(data.opening?.heading ?? '从准备出发开始')}</h2>${openingParagraphs}<p class="prologue-caption">${escape(data.prologue.preparation.caption)}</p></div><div class="prologue-preparation-image">${photo(data.prologue.preparation)}</div></div>
+      <div class="prologue-flight"><div class="prologue-flight-heading"><p class="eyebrow">在空中</p><p>${escape(data.prologue.flight.caption)}</p></div>${photo(data.prologue.flight)}<a class="prologue-continue" href="#journey">走进沿途 ↓</a></div>
+    </section>` : `<section id="opening" class="opening-note" aria-labelledby="opening-title"><p class="eyebrow">出发之前</p><h2 id="opening-title">${escape(data.opening?.heading ?? '一路向远方')}</h2>${openingParagraphs}<a href="#journey" aria-label="继续浏览旅程">↓</a></section>`;
   if (!root) return;
   root.innerHTML = `
-    <header class="site-header"><a class="wordmark" href="#top">北疆<span>旅行影像 / 2026</span></a><a href="#journey">沿途 <span>↓</span></a></header>
-    <main><section class="cover ${data.coverPoster ? 'has-poster' : ''}" id="top" aria-labelledby="cover-title"><div class="cover-title"><p class="eyebrow">新疆 · 自驾旅行</p><h1 id="cover-title">${escape(data.title)}</h1><p class="cover-date">${escape(data.dates)}</p></div><div class="cover-image">${coverMarkup}</div><div class="cover-bottom"><span>一路所见</span><a href="#opening">开始浏览 ↓</a></div></section>
-    <section id="opening" class="opening-note" aria-labelledby="opening-title"><p class="eyebrow">出发之前</p><h2 id="opening-title">${escape(data.opening?.heading ?? "一路向远方")}</h2>${(data.opening?.paragraphs ?? ["把沿途的风景，与同行的时光，留在这里。"]).map(p => `<p>${escape(p)}</p>`).join('')}<a href="#journey" aria-label="继续浏览旅程">↓</a></section>
+    <header class="site-header"><a class="wordmark" href="#top">${escape(data.title)}<span>旅行影像 / 2026</span></a><a href="#journey">沿途 <span>↓</span></a></header>
+    <main><section class="cover ${coverAsset ? 'has-cover' : ''} ${coverAsset?.kind === 'photo' ? 'has-photo-cover' : ''}" id="top" aria-labelledby="cover-title"><div class="cover-title"><p class="eyebrow">新疆 · 自驾旅行</p><h1 id="cover-title">${escape(data.title)}</h1><p class="cover-date">${escape(data.dates)}</p></div><div class="cover-image">${coverMarkup}</div><div class="cover-bottom"><span>一路所见</span><a href="#opening">开始浏览 ↓</a></div></section>
+    ${openingMarkup}
     <section class="journey" id="journey" aria-label="旅行照片与联动地图"><div class="story-column">${data.chapters.map((c, ci) => `
       <section class="chapter" id="${escape(c.id)}" aria-labelledby="title-${escape(c.id)}" data-chapter="${ci}">
         <article class="photo-section chapter-opening ${c.poster ? 'has-chapter-poster' : ''}" data-chapter-index="${ci}">
@@ -46,7 +53,7 @@ async function start() {
         </article>`).join('')}
       </section>`).join('')}</div>
       <aside class="map-side" aria-label="随阅读联动的行程地图"><div class="map-heading"><div><p class="eyebrow">沿途地点</p><h2 class="map-title"></h2></div><span class="north">↑<small>北</small></span></div><div class="map-canvas"><svg class="story-map" role="img" aria-label="旅行地点连线示意，非实际行车轨迹"></svg><p class="map-fallback" role="status" hidden></p></div><p class="map-disclaimer">地点与连线为行程示意</p><nav class="chapter-nav" aria-label="跳转章节">${data.chapters.map(c => `<a href="#${escape(c.id)}" title="${escape(c.title)}">${escape(c.title)}</a>`).join('')}</nav><div class="map-footer"><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a></span><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noreferrer">地形 Mapzen · USGS · NOAA</a></div><div class="reading-track"><span></span></div></aside>
-    </section><footer class="ending"><p class="eyebrow">${escape(data.dates)}</p><h2>北疆</h2><p>照片留住的，是这一路。</p><a href="#top">回到封面 ↑</a></footer></main>`;
+    </section><footer class="ending"><p class="eyebrow">${escape(data.dates)}</p><h2>${escape(data.title)}</h2><p>照片留住的，是这一路。</p><a href="#top">回到封面 ↑</a></footer></main>`;
 
   const get = <T extends Element>(selector: string): T => {
     const node = document.querySelector<T>(selector);
@@ -124,7 +131,7 @@ async function start() {
   addEventListener('pageshow', () => { measure(); schedule(); });
   motion.addEventListener('change', schedule);
   const observer = new ResizeObserver(() => { measure(); schedule(); });
-  observer.observe(get<HTMLElement>('.story-column'));
+  observer.observe(get<HTMLElement>('main'));
   for (const img of document.querySelectorAll<HTMLImageElement>('.photo img')) {
     const fail = () => { img.hidden = true; const fallback = img.parentElement?.querySelector<HTMLElement>('.media-fallback'); if (fallback) fallback.hidden = false; };
     img.addEventListener('error', fail);

@@ -235,3 +235,12 @@ P087（IMG_20260615_161712.jpg）加入夏塔第三张正文，保留摄影及GP
 - 本地build/lint/test与浏览器验证结果以本轮最终检查为准；无Git仓库/Make/ONES，不进行企业发布流程。
 
 本轮自动验证：`npm run build`、`npm run lint`均通过；`npm test`为3文件16项通过（新增镜头缩放连续性，更新慢漂移/离开行为断言）。活动路线直接截取到游标插值点，避免非缩放描边与虚线长度造成端点漂移。独立规格与质量审查PASS。浏览器检查1440×900、1920×1080与390×844，照片资源无破图、无横向溢出、全幅地形与锥形连线可见；章节跳转、反向滚动及刷新恢复正常。竖图连线按contain实际绘制边缘计算，新增横向/纵向留白测试。系统减少动态模式经源码审查，未切换系统设置实测；不宣称逐帧性能测量。截图design/17-immersive-map.jpg与design/18-centered-cover.jpg。
+
+## 2026-10-10 实拍封面与摄影序章
+
+- 新增可选Journey.cover（src/width/height/alt/kind），区分实拍photo与海报poster；保留旧coverPoster读取兼容。当前数据切换为cover-valley-photo.webp，不修改章节poster。页眉、封面与结尾统一从data.title取名，HTML初始title也为“新疆”。
+- Journey.prologue存储准备与机上两张独立影像，opening继续管理可替换文字。序章置于地图journey之前，不使用.photo-section、不进入章节进度或照片连接逻辑；仍为7地图章节28张正文照片。
+- cover只在视口背景按cover裁切；序章两图使用contain，机上照片桌面最大72svh。移动端改为自然单列，未加入动画或新依赖。ResizeObserver改观察main，使开场排版变化也能重新测量正文锚点。
+- 展示副本由Pillow进行方向校正、RGB、等比缩小/WebP编码quality90，移除EXIF；原图不变。源文件与尺寸见CONTENT。prepare-journey.py保留cover/prologue/opening/title字段，重跑不会退回旧封面或删除序章。三张精选副本已纳入网页资源，本轮无需全量重跑素材脚本。
+- 继续使用现有工作目录与npm验证：用户授权本地连续迭代；没有Make/ONES企业环境。本轮无独立业务层或DAO变动。
+- 自动验证：npm run build、npm run lint及16项现有测试全部通过。主任务实测桌面1265×711与手机390×844：实拍封面、准备照片、机上照片与后续地图连接正常，无控制台错误或横向溢出。截图为design/19-photo-cover.png与design/20-photo-prologue.png。独立规格审查PASS，质量审查仍在进行。

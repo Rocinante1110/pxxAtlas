@@ -8,16 +8,16 @@
 .chapter-opening .chapter-heading{margin-bottom:24px}.chapter-heading h2{margin-top:12px}.chapter-opening{padding-top:42px;padding-bottom:42px}.map-title{min-height:1.5em}.map-disclaimer{margin-top:16px}
 
 /* Posters are the surface of the cover, not framed thumbnails. */
-.cover.has-poster{display:flex;position:relative;isolation:isolate;overflow:hidden;height:calc(100svh - 70px);min-height:540px;padding:34px 6% 30px;justify-content:space-between}
-.has-poster .cover-image{position:absolute;inset:0;z-index:-2;width:100%;height:100%;max-height:none}
-.has-poster .cover-image .photo{height:100%;width:100%}
-.has-poster .cover-image img{width:100%;height:100%;object-fit:cover;object-position:center}
-.has-poster .cover-meta{width:100%;padding:0;color:#243b42;text-shadow:0 1px 12px #f5f2e955}
-.has-poster .cover-title{display:block;align-self:flex-start;width:auto;padding:0;margin:clamp(30px,7vh,85px) 0 auto}
-.has-poster .cover-title h1{font-size:clamp(92px,12vw,180px);margin:18px 0 0;color:#243b42}
-.has-poster .cover-title .eyebrow,.has-poster .cover-title h1 span{color:#344c52}
-.has-poster .cover-bottom{width:100%;padding-top:28px;color:#f9f6eb;text-shadow:0 1px 6px #203329}
-.has-poster .cover-bottom a{color:inherit}
+.cover.has-cover{display:flex;position:relative;isolation:isolate;overflow:hidden;height:calc(100svh - 70px);min-height:540px;padding:34px 6% 30px;justify-content:space-between}
+.has-cover .cover-image{position:absolute;inset:0;z-index:-2;width:100%;height:100%;max-height:none}
+.has-cover .cover-image .photo{height:100%;width:100%}
+.has-cover .cover-image img{width:100%;height:100%;object-fit:cover;object-position:center}
+.has-cover .cover-meta{width:100%;padding:0;color:#243b42;text-shadow:0 1px 12px #f5f2e955}
+.has-cover .cover-title{display:block;align-self:flex-start;width:auto;padding:0;margin:clamp(30px,7vh,85px) 0 auto}
+.has-cover .cover-title h1{font-size:clamp(92px,12vw,180px);margin:18px 0 0;color:#243b42}
+.has-cover .cover-title .eyebrow,.has-cover .cover-title h1 span{color:#344c52}
+.has-cover .cover-bottom{width:100%;padding-top:28px;color:#f9f6eb;text-shadow:0 1px 6px #203329}
+.has-cover .cover-bottom a{color:inherit}
 .chapter-opening.has-chapter-poster{height:100svh;min-height:680px;padding:0;isolation:isolate;overflow:hidden;justify-content:flex-start}
 .has-chapter-poster .chapter-heading{position:relative;z-index:1;width:100%;margin:0;padding:clamp(42px,7vh,80px) 9% 48px;background:linear-gradient(180deg,#f5f2e988,transparent)}
 .has-chapter-poster .chapter-heading h2{font-size:clamp(40px,4.8vw,76px);margin:18px 0 14px;line-height:1.25}
@@ -25,27 +25,27 @@
 .chapter-opening .chapter-poster{clip-path:none;position:absolute;inset:0;z-index:-1;width:100%;height:100%;max-width:none;align-self:stretch;margin:0}
 .chapter-poster img{width:100%;height:100%;max-height:none;object-fit:cover;object-position:50% 78%}
 @media(max-width:850px){
-  .cover.has-poster{height:calc(100svh - 58px);min-height:580px;padding:28px 7%}
-  .has-poster .cover-title{display:block;margin-top:65px;width:auto}
-  .has-poster .cover-title h1{font-size:clamp(76px,19vw,130px);margin-top:20px}
-  .has-poster .cover-image{height:100%}
-  .has-poster .cover-image img{object-position:67% 50%}
+  .cover.has-cover{height:calc(100svh - 58px);min-height:580px;padding:28px 7%}
+  .has-cover .cover-title{display:block;margin-top:65px;width:auto}
+  .has-cover .cover-title h1{font-size:clamp(76px,19vw,130px);margin-top:20px}
+  .has-cover .cover-image{height:100%}
+  .has-cover .cover-image img{object-position:67% 50%}
   .chapter-opening.has-chapter-poster{height:100svh;min-height:600px}
   .has-chapter-poster .chapter-heading{padding:55px 8% 40px}
   .has-chapter-poster .chapter-heading h2{font-size:clamp(36px,9vw,62px)}
   .chapter-poster img{object-position:50% 80%}
 }
 @media(max-height:550px) and (min-width:851px){
-  .cover.has-poster{min-height:540px;height:540px}
+  .cover.has-cover{min-height:540px;height:540px}
   .chapter-opening.has-chapter-poster{height:720px;min-height:720px}
   .chapter-poster img{max-height:none;object-position:50% 67%}
 }
 /* Full-width cartographic stage. Content and controls occupy separate layers. */
-.cover.has-poster{justify-content:center}
-.has-poster .cover-title{align-self:center;text-align:center;margin:-12vh 0 0;padding:0}
-.has-poster .cover-title h1{font-size:clamp(94px,11vw,166px);letter-spacing:.16em;padding-left:.16em;margin:20px 0 24px}
+.cover.has-cover{justify-content:center}
+.has-cover .cover-title{align-self:center;text-align:center;margin:-12vh 0 0;padding:0}
+.has-cover .cover-title h1{font-size:clamp(94px,11vw,166px);letter-spacing:.16em;padding-left:.16em;margin:20px 0 24px}
 .cover-date{font-size:12px;letter-spacing:.2em;color:#344c52;margin:0}
-.has-poster .cover-bottom{position:absolute;bottom:30px;left:6%;width:88%}
+.has-cover .cover-bottom{position:absolute;bottom:30px;left:6%;width:88%}
 .opening-note{min-height:70svh;padding:110px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--paper)}
 .opening-note h2{font:400 clamp(28px,3vw,42px) "Songti SC",SimSun,serif;letter-spacing:.12em;margin:18px 0 32px}
 .opening-note>p:not(.eyebrow){font-size:14px;line-height:2.1;max-width:37em;color:#697263;margin:5px 0}
@@ -77,5 +77,24 @@
 .node-label{font-size:8px;fill:#717d66;stroke:#eeeede;stroke-width:2}.node-label.current{fill:#4b6450;font-size:9px}
 .route-base{stroke:#78846d;opacity:.65;stroke-width:1;vector-effect:non-scaling-stroke}.route-active{stroke:#536a52;stroke-width:2;vector-effect:non-scaling-stroke}
 .photo-connector{fill:#607c6010;stroke:#6d826a;stroke-opacity:.45;stroke-width:.8;pointer-events:none;opacity:0;transition:opacity .28s ease}
-@media(max-width:850px){.has-poster .cover-title{margin:-17vh 0 0;width:100%}.has-poster .cover-title h1{font-size:clamp(82px,22vw,125px);margin:18px 0 22px}.cover-date{font-size:10px}.opening-note{min-height:65svh;padding:80px 9%}.opening-note>p:not(.eyebrow){font-size:13px}.map-side{background:#e5e5d3}.map-footer{flex-wrap:wrap;font-size:8px}.map-canvas{overflow:hidden}.photo-connector{display:none}}
+@media(max-width:850px){.has-cover .cover-title{margin:-17vh 0 0;width:100%}.has-cover .cover-title h1{font-size:clamp(82px,22vw,125px);margin:18px 0 22px}.cover-date{font-size:10px}.opening-note{min-height:65svh;padding:80px 9%}.opening-note>p:not(.eyebrow){font-size:13px}.map-side{background:#e5e5d3}.map-footer{flex-wrap:wrap;font-size:8px}.map-canvas{overflow:hidden}.photo-connector{display:none}}
 @media(prefers-reduced-motion:reduce){.photo-connector{transition:none}}
+/* A photographic cover keeps the original colors; the veil only supports text. */
+.cover.has-photo-cover::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#142e4020,#172e402b 45%,transparent 70%,#142b294d)}
+.has-photo-cover .cover-title h1,.has-photo-cover .cover-title .eyebrow,.has-photo-cover .cover-date{color:#fffdf4;text-shadow:0 2px 24px #183b4a70}
+.has-photo-cover .cover-image img{object-position:50% 50%}
+.has-photo-cover .cover-title{margin:-15vh 0 0}
+.prologue{padding:110px 7% 90px;background:var(--paper)}
+.prologue-preparation{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:7%;align-items:center;max-width:1400px;margin:0 auto 100px}
+.prologue-copy{max-width:28em}
+.prologue h2{font:400 clamp(28px,3vw,44px) "Songti SC",SimSun,serif;letter-spacing:.08em;line-height:1.5;margin:22px 0 30px}
+.prologue-copy>p:not(.eyebrow){font-size:13px;line-height:2.1;color:#687263;margin:10px 0}
+.prologue-copy .prologue-caption{margin-top:34px!important;font-size:11px!important;color:#89907f!important}
+.prologue .photo{box-shadow:none;background:transparent}
+.prologue .photo img{width:100%;height:auto;object-fit:contain}
+.prologue-flight{max-width:1400px;margin:0 auto}
+.prologue-flight-heading{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin-bottom:22px}
+.prologue-flight-heading>p:last-child{font:400 20px "Songti SC",SimSun,serif;letter-spacing:.06em;margin:0;color:#626f65}
+.prologue-flight .photo img{max-height:72svh}
+.prologue-continue{display:block;width:fit-content;margin:34px auto 0;font-size:12px;letter-spacing:.15em;color:#687a62;padding:10px}
+@media(max-width:850px){.has-photo-cover .cover-title{margin:-15vh 0 0}.prologue{padding:75px 7% 60px}.prologue-preparation{grid-template-columns:1fr;gap:30px;margin-bottom:65px}.prologue-copy{max-width:32em}.prologue h2{font-size:30px;margin:15px 0 24px}.prologue-copy .prologue-caption{margin-top:20px!important}.prologue-flight-heading{display:block}.prologue-flight-heading>p:last-child{font-size:19px;line-height:1.6}.prologue-flight .photo img{max-height:none}}

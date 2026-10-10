@@ -10,8 +10,10 @@ export interface Chapter {
 }
 export interface Journey {
   title: string; dates: string; coverPoster?: string;
+  cover?: { src: string; width: number; height: number; alt: string; kind: 'photo' | 'poster' };
   coverPosterWidth?: number; coverPosterHeight?: number; coverPosterAlt?: string;
   opening?: { heading: string; paragraphs: string[]; provisional?: boolean };
+  prologue?: { preparation: { src: string; width: number; height: number; alt: string; caption: string }; flight: { src: string; width: number; height: number; alt: string; caption: string } };
   chapters: Chapter[];
 }
 export interface ReadingBounds { top: number; height: number }

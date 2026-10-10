@@ -28,11 +28,11 @@ for cid,title,date,subtitle,center,ids in spec:
   sources.append({'id':pid,'file':r['file'],'original':r['path'],'chapter':cid,'selected':True,'gps':gps,'time':r.get('time'),'bytes':dest.stat().st_size})
  chapters.append({'id':cid,'title':title,'date':date,'subtitle':subtitle,'center':center,'locationPrecision':'chapter','photos':photos})
 # Centers for no-GPS regions are regional reference positions, not photography coordinates.
-data={'title':'北疆','dates':'2026.06.13 — 06.20','chapters':chapters,'mapNote':'地点连线示意，非行车轨迹；无坐标照片仅关联地点范围。'}
+data={'title':'新疆','dates':'2026.06.13 — 06.20','chapters':chapters,'mapNote':'地点连线示意，非行车轨迹；无坐标照片仅关联地点范围。'}
 previous=root/'public/data/journey.json'
 if previous.exists():
  old=json.loads(previous.read_text(encoding='utf-8'))
- for key in ['opening','coverPoster','coverPosterWidth','coverPosterHeight','coverPosterAlt','referenceSources']:
+ for key in ['title','opening','prologue','cover','coverPoster','coverPosterWidth','coverPosterHeight','coverPosterAlt','referenceSources']:
   if key in old:data[key]=old[key]
  for chapter in data['chapters']:
   prior=next((c for c in old.get('chapters',[]) if c['id']==chapter['id']),{})
