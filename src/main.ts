@@ -1,7 +1,8 @@
 import './style.css';
+import { installLightbox } from './lightbox';
 import { StoryMap } from './map';
 import { followProgress } from './motion';
-import { readingPosition, stageProgress, canonicalChapterId } from './journey';
+import { readingPosition, stageProgress, canonicalChapterId, mapReadingStages, photoMapStage, mapStageBounds } from './journey';
 import type { Chapter, Journey, JourneyPhoto, ReadingBounds } from './journey';
 
 const root = document.querySelector<HTMLDivElement>('#app');
@@ -18,8 +19,8 @@ function savedReadingY(): number | null {
   } catch { return null; }
 }
 const escape = (text: string) => text.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] ?? c));
-function photo(p: Pick<JourneyPhoto, 'src' | 'width' | 'height' | 'alt'>, eager = false) {
-  return `<figure class="photo ${p.height > p.width ? 'portrait' : 'landscape'}"><img src="${escape(p.src)}" alt="${escape(p.alt)}" width="${p.width}" height="${p.height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async"><span class="media-fallback" hidden>这张照片暂时无法加载</span></figure>`;
+function photo(p: Pick<JourneyPhoto, 'src' | 'width' | 'height' | 'alt'>, eager = false, zoom = true) {
+  return `<figure class="photo ${p.height > p.width ? 'portrait' : 'landscape'}">${zoom ? `<button class="photo-zoom" type="button" aria-label="${escape(p.alt)} - 查看大图">` : ''}<img src="${escape(p.src)}" alt="${escape(p.alt)}" width="${p.width}" height="${p.height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">${zoom ? '<span class="zoom-hint" aria-hidden="true">放大 +</span></button>' : ''}<span class="media-fallback" hidden>这张照片暂时无法加载</span></figure>`;
 }
 
 async function start() {
@@ -31,7 +32,7 @@ async function start() {
   const coverAsset = data.cover ?? (data.coverPoster ? { src: data.coverPoster, width: data.coverPosterWidth ?? 1672, height: data.coverPosterHeight ?? 941, alt: data.coverPosterAlt ?? '新疆旅行海报', kind: 'poster' as const } : null);
   const coverImage = coverAsset ?? cover;
   if (!coverImage) throw new Error('Missing cover');
-  const coverMarkup = photo(coverImage, true);
+  const coverMarkup = photo(coverImage, true, false);
   const openingParagraphs = (data.opening?.paragraphs ?? ['把沿途的风景，与同行的时光，留在这里。']).map(p => `<p>${escape(p)}</p>`).join('');
   const openingMarkup = data.prologue ? `
     <section id="opening" class="prologue" aria-labelledby="opening-title">
@@ -39,7 +40,8 @@ async function start() {
       <div class="prologue-flight"><div class="prologue-flight-heading"><p class="eyebrow">在空中</p><p>${escape(data.prologue.flight.caption)}</p></div>${photo(data.prologue.flight)}<a class="prologue-continue" href="#journey">走进沿途 ↓</a></div>
     </section>` : `<section id="opening" class="opening-note" aria-labelledby="opening-title"><p class="eyebrow">出发之前</p><h2 id="opening-title">${escape(data.opening?.heading ?? '一路向远方')}</h2>${openingParagraphs}<a href="#journey" aria-label="继续浏览旅程">↓</a></section>`;
   const offset = data.arrival ? 1 : 0;
-  const mapStages: Chapter[] = data.arrival ? [{ id: data.arrival.id, title: data.arrival.title, center: data.arrival.center, date: '6 月 13 日', subtitle: '', locationPrecision: 'chapter', photos: [] }, ...data.chapters] : data.chapters;
+  const navigationStages: Chapter[] = data.arrival ? [{ id: data.arrival.id, title: data.arrival.title, center: data.arrival.center, date: '6 月 13 日', subtitle: '', locationPrecision: 'chapter', photos: [] }, ...data.chapters] : data.chapters;
+  const mapStages = mapReadingStages(navigationStages);
   const arrivalMarkup = data.arrival ? `<section class="arrival-stage reading-stage" id="${escape(data.arrival.id)}" aria-labelledby="arrival-title">
     <article class="photo-section arrival-stop" data-chapter-index="0"><p class="eyebrow">6 月 13 日 · 抵达</p><h2 id="arrival-title">伊宁机场</h2><p>落地，旅程从这里开始。</p><span class="arrival-rule" aria-hidden="true"></span><p class="arrival-destination">下一站 · 赛里木湖</p></article>
     <article class="photo-section arrival-road" data-chapter-index="0"><div class="photo-layout">${photo(data.arrival.road)}</div><div class="photo-caption"><p>${escape(data.arrival.road.caption)}</p></div></article>
@@ -51,19 +53,20 @@ async function start() {
     ${openingMarkup}
     <section class="journey" id="journey" aria-label="旅行照片与联动地图"><div class="story-column">${arrivalMarkup}${data.chapters.map((c, ci) => `
       <section class="chapter reading-stage" id="${escape(c.id)}" aria-labelledby="title-${escape(c.id)}" data-chapter="${ci}">
-        ${c.kind !== 'scenic' ? `<article class="photo-section chapter-opening ${c.poster ? 'has-chapter-poster' : ''}" data-chapter-index="${ci + offset}">
+        ${c.kind !== 'scenic' ? `<article class="photo-section chapter-opening ${c.poster ? 'has-chapter-poster' : ''}" data-chapter-index="${ci + offset}" data-map-index="${photoMapStage(navigationStages, ci + offset)}">
           <div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)}</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>
           ${c.poster ? `<figure class="photo chapter-poster"><img src="${escape(c.poster.src)}" alt="${escape(c.poster.alt)}" width="${c.poster.width}" height="${c.poster.height}" loading="lazy" decoding="async"><span class="media-fallback" hidden>海报暂时无法加载</span></figure>` : ''}
         </article>` : ''}
-        ${c.photos.map((p, pi) => `<article class="photo-section ${c.kind === 'scenic' ? 'scenic-stop' : ''}" data-chapter-index="${ci + offset}" data-photo-index="${pi}">
+        ${c.photos.map((p, pi) => `<article class="photo-section ${p.presentation ? `photo-${p.presentation}` : ''} ${c.kind === 'scenic' ? 'scenic-stop' : ''}" data-chapter-index="${ci + offset}" data-photo-index="${pi}" data-map-index="${photoMapStage(navigationStages, ci + offset, pi)}" id="photo-${escape(p.id)}">
           ${c.kind === 'scenic' && pi === 0 ? `<div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)} · 沿途</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>` : ''}
           <div class="photo-layout">${photo(p)}</div>
           <div class="photo-caption"><p>${escape(p.caption)}</p></div>
         </article>`).join('')}
       </section>`).join('')}</div>
-      <aside class="map-side" aria-label="随阅读联动的行程地图"><div class="map-heading"><div><p class="eyebrow">沿途地点</p><h2 class="map-title"></h2></div><span class="north">↑<small>北</small></span></div><div class="map-canvas"><svg class="story-map" role="img" aria-label="旅行地点连线示意，非实际行车轨迹"></svg><p class="map-fallback" role="status" hidden></p></div><p class="map-disclaimer">地点与连线为行程示意</p><nav class="chapter-nav" aria-label="跳转章节">${mapStages.map(c => `<a href="#${escape(c.id)}" title="${escape(c.title)}">${escape(c.title)}</a>`).join('')}</nav><div class="map-footer"><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a></span><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noreferrer">地形 Mapzen · USGS · NOAA</a></div><div class="reading-track"><span></span></div></aside>
+      <aside class="map-side" aria-label="随阅读联动的行程地图"><div class="map-heading"><div><p class="eyebrow">沿途地点</p><h2 class="map-title"></h2></div><span class="north">↑<small>北</small></span></div><div class="map-canvas"><svg class="story-map" role="img" aria-label="旅行地点连线示意，非实际行车轨迹"></svg><p class="map-fallback" role="status" hidden></p></div><p class="map-disclaimer">地点与连线为行程示意</p><nav class="chapter-nav" aria-label="跳转章节">${navigationStages.map(c => `<a href="#${escape(c.id)}" title="${escape(c.title)}">${escape(c.title)}</a>`).join('')}</nav><div class="map-footer"><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a></span><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noreferrer">地形 Mapzen · USGS · NOAA</a></div><div class="reading-track"><span></span></div></aside>
     </section><footer class="ending"><p class="eyebrow">${escape(data.dates)}</p><h2>${escape(data.title)}</h2><p>照片留住的，是这一路。</p><a href="#top">回到封面 ↑</a></footer></main>`;
 
+  installLightbox(root);
   const get = <T extends Element>(selector: string): T => {
     const node = document.querySelector<T>(selector);
     if (!node) throw new Error(`Missing ${selector}`);
@@ -78,7 +81,7 @@ async function start() {
   let displayedProgress: number | null = null; let previousTime = 0; let lastTitle = '';
   const measure = () => {
     const bounds = (node: HTMLElement) => ({ top: node.getBoundingClientRect().top + scrollY, height: node.offsetHeight });
-    sectionBounds = sections.map(bounds); chapterBounds = chapters.map(bounds);
+    sectionBounds = sections.map(bounds); chapterBounds = mapStageBounds(sectionBounds, sections.map(section => Number(section.dataset.mapIndex ?? section.dataset.chapterIndex)));
   };
   const render = (time = performance.now()) => {
     frame = 0;
@@ -86,7 +89,8 @@ async function start() {
     const current = readingPosition(sectionBounds, readingY);
     const node = sections[current.index];
     const ci = Number(node.dataset.chapterIndex);
-    const c = mapStages[ci];
+    const mi = Number(node.dataset.mapIndex ?? ci);
+    const c = mapStages[mi];
     const chapter = readingPosition(chapterBounds, readingY);
     const progress = stageProgress(chapter.index, chapter.local, mapStages.length, !!data.arrival);
     const mapTitle = data.arrival && ci === 0 && node.classList.contains('arrival-road') ? '前往赛里木湖' : c.title;
@@ -102,11 +106,11 @@ async function start() {
     }
     displayedProgress = displayedProgress === null || motion.matches ? progress : followProgress(displayedProgress, progress, previousTime ? time - previousTime : 16);
     previousTime = time;
-    map.update(displayedProgress, ci, motion.matches);
+    map.update(displayedProgress, mi, motion.matches);
     const arriving = !!data.arrival && ci === 0;
     const stageRect = chapters[0].getBoundingClientRect();
     map.transport(arriving ? (node.classList.contains('arrival-road') ? 'car' : 'plane') : null, arriving && stageRect.top < innerHeight * .8 && stageRect.bottom > 0, motion.matches);
-    map.connect(arriving ? null : node.querySelector<HTMLImageElement>('.photo-layout img'), ci);
+    map.connect(arriving ? null : node.querySelector<HTMLImageElement>('.photo-layout img'), mi);
     if (displayedProgress !== progress) frame = requestAnimationFrame(render);
     else previousTime = 0;
     get<HTMLElement>('.reading-track span').style.transform = `scaleX(${(current.index + current.local) / sections.length})`;
@@ -149,7 +153,7 @@ async function start() {
   const observer = new ResizeObserver(() => { measure(); schedule(); });
   observer.observe(get<HTMLElement>('main'));
   for (const img of document.querySelectorAll<HTMLImageElement>('.photo img')) {
-    const fail = () => { img.hidden = true; const fallback = img.parentElement?.querySelector<HTMLElement>('.media-fallback'); if (fallback) fallback.hidden = false; };
+    const fail = () => { img.hidden = true; const fallback = img.closest('.photo')?.querySelector<HTMLElement>('.media-fallback'); const trigger = img.closest<HTMLButtonElement>('.photo-zoom'); if (trigger) trigger.disabled = true; if (fallback) fallback.hidden = false; };
     img.addEventListener('error', fail);
     if (img.complete && !img.naturalWidth) fail();
   }

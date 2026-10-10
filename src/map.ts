@@ -95,6 +95,7 @@ export class StoryMap {
     }
     const regions: [string, Coordinate, string][] = [['天 山', [82.25, 42.10], 'mountain'], ['伊 犁 河 谷', [81.7, 43.65], 'region'], ['准 噶 尔 盆 地', [85.5, 45.25], 'region'], ['塔 里 木 盆 地', [83.5, 40.85], 'region'], ['博斯腾湖', [86.85, 41.97], 'water-label'], ['伊宁', [81.32, 43.92], 'town'], ['库车', [82.97, 41.72], 'town'], ['库尔勒', [86.17, 41.73], 'town']];
     for (const [name, coordinate, kind] of regions) {
+      if (this.chapters.some(chapter => chapter.title === name)) continue;
       const [x, y] = this.projection(coordinate) ?? [0, 0];
       const label = element('text', { x: String(x), y: String(y), class: `region-label ${kind}` }); label.textContent = name; this.camera.append(label);
     }

@@ -1,5 +1,30 @@
 import { describe, it, expect } from 'vitest';
-import { readingPosition, cameraProgress, stageProgress, canonicalChapterId } from './journey';
+import { readingPosition, cameraProgress, stageProgress, canonicalChapterId, mapReadingStages, photoMapStage, mapStageBounds } from './journey';
+import journeyData from '../public/data/journey.json';
+import type { Journey } from './journey';
+
+describe('destination stops within one chapter', () => {
+  const chapters = (journeyData as unknown as Journey).chapters;
+  const south = chapters.length - 1;
+  it('keeps one chapter while associating its photos with two destination areas', () => {
+    const stages = mapReadingStages(chapters);
+    expect(chapters[south].title).toBe('南疆');
+    expect(stages.slice(-2).map(stage => stage.title)).toEqual(['库车', '博斯腾湖']);
+    expect(photoMapStage(chapters, south)).toBe(stages.length - 2);
+    expect(photoMapStage(chapters, south, 2)).toBe(stages.length - 2);
+    expect(photoMapStage(chapters, south, 3)).toBe(stages.length - 1);
+    expect(photoMapStage(chapters, south, 4)).toBe(stages.length - 1);
+    expect(photoMapStage(chapters, 0, 0)).toBe(0);
+  });
+  it('uses measured heights with continuous and reversible destination boundaries', () => {
+    const bounds = mapStageBounds([{top:100,height:300},{top:400,height:500},{top:900,height:700}], [0,0,1]);
+    expect(bounds).toEqual([{top:100,height:800},{top:900,height:700}]);
+    expect(readingPosition(bounds, 899).index).toBe(0);
+    expect(readingPosition(bounds, 900).index).toBe(1);
+    expect(stageProgress(0,1,2,false)).toBe(stageProgress(1,0,2,false));
+    expect(readingPosition(bounds, 400).index).toBe(0);
+  });
+});
 
 describe('natural document reading', () => {
   const bounds = [{ top: 300, height: 500 }, { top: 800, height: 1200 }, { top: 2000, height: 400 }];

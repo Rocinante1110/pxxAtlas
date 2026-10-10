@@ -209,7 +209,8 @@
             42.9508027778
           ],
           "locationBasis": "EXIF CELLID 基站定位，仅支持离开夏塔后沿途范围判断",
-          "role": "photo"
+          "role": "photo",
+          "presentation": "feature"
         }
       ],
       "poster": {
@@ -239,7 +240,8 @@
           "caption": "连绵草坡与远山",
           "gps": null,
           "locationBasis": "用户确认喀拉峻；原图GPS为0且状态V，无有效定位",
-          "role": "opening"
+          "role": "opening",
+          "presentation": "feature"
         },
         {
           "id": "kalajun-grassland-layers",
@@ -250,7 +252,8 @@
           "caption": "草坡、松林与层层山峦",
           "gps": null,
           "locationBasis": "用户确认喀拉峻；原图GPS为0且状态V，无有效定位",
-          "role": "photo"
+          "role": "photo",
+          "presentation": "feature"
         },
         {
           "id": "kalajun-flower-meadow",
@@ -391,7 +394,8 @@
           "caption": "途中，车轮与刹车处出现异响。在景区工作人员的帮助下，问题解决了。",
           "gps": null,
           "locationBasis": "用户确认库尔德宁景区；不推断具体停车点",
-          "role": "photo"
+          "role": "photo",
+          "presentation": "compact"
         }
       ],
       "poster": {
@@ -421,7 +425,8 @@
           "caption": "一路向南，从途中这块路牌开始。",
           "gps": null,
           "locationBasis": "用户确认旅途场景；不推断具体拍摄点",
-          "role": "opening"
+          "role": "opening",
+          "presentation": "compact"
         },
         {
           "id": "P127",
@@ -493,7 +498,8 @@
             41.70019722222222
           ],
           "locationBasis": "EXIF CELLID 基站定位，仅支持库车城市范围判断",
-          "role": "photo"
+          "role": "photo",
+          "presentation": "compact"
         },
         {
           "id": "south-qiuci-museum",
@@ -543,7 +549,8 @@
           "caption": "博斯腾湖前，同行的人。",
           "gps": null,
           "locationBasis": "用户确认旅途场景；不推断具体拍摄点",
-          "role": "photo"
+          "role": "photo",
+          "presentation": "finale"
         }
       ],
       "poster": {
@@ -551,7 +558,29 @@
         "width": 971,
         "height": 1619,
         "alt": "前往博斯腾湖 - paper collage poster"
-      }
+      },
+      "mapStops": [
+        {
+          "id": "kuqa-area",
+          "title": "库车",
+          "center": [
+            82.97,
+            41.72
+          ],
+          "fromPhotoId": "south-kuqa-lamb",
+          "locationBasis": "库车城市范围示意，非照片GPS"
+        },
+        {
+          "id": "bosten-area",
+          "title": "博斯腾湖",
+          "center": [
+            86.85,
+            41.97
+          ],
+          "fromPhotoId": "south-bosten-fleet",
+          "locationBasis": "博斯腾湖区域示意，非照片GPS"
+        }
+      ]
     }
   ],
   "mapNote": "地点连线示意，非行车轨迹；无坐标照片仅关联地点范围。",

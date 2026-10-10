@@ -112,3 +112,37 @@
 
 /* A passing landscape shares one reading section with its heading. */
 .scenic-stop{min-height:0;padding-top:60px;padding-bottom:75px}.scenic-stop .chapter-heading{margin-bottom:26px}.scenic-stop .chapter-heading h2{font-size:clamp(28px,3vw,44px);margin:10px 0}.scenic-stop .photo{clip-path:none}.scenic-stop .photo img{max-height:66svh;object-fit:contain}
+
+/* Editorial pacing changes the space around photographs, never their framing. */
+.photo-zoom{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;cursor:zoom-in;position:relative}
+.photo-zoom:focus-visible{outline-offset:-4px;outline-width:3px}
+.zoom-hint{position:absolute;right:10px;bottom:10px;padding:5px 8px;background:#f5f2e9e8;color:#344036;font-size:10px;letter-spacing:.08em;opacity:0;transition:opacity .2s}
+.photo-zoom:hover .zoom-hint,.photo-zoom:focus-visible .zoom-hint{opacity:1}
+.photo-feature,.photo-finale{padding-left:4%;padding-right:4%;padding-top:80px;padding-bottom:100px}
+.photo-compact{min-height:0;padding-top:38px;padding-bottom:42px}
+.photo-compact .photo-layout{width:80%;margin-inline:auto}
+.photo-compact .photo.portrait{width:65%}
+.photo-compact .photo.portrait img{max-height:52svh}
+.photo-compact .photo-caption{width:80%;margin-inline:auto}
+.photo-finale .photo-caption{font-family:"Songti SC",SimSun,serif;font-size:16px;margin-top:28px}
+@media(min-width:851px) and (min-height:551px){
+ .photo-feature,.photo-finale{width:110%;min-height:100svh}
+ .photo-compact{min-height:55svh}
+}
+@media(max-width:850px){
+ .photo-feature,.photo-finale{padding:65px 3% 75px}
+ .photo-compact{padding-top:30px;padding-bottom:38px}
+ .photo-compact .photo-layout,.photo-compact .photo-caption{width:100%}
+ .photo-compact .photo.portrait{width:75%}
+ .photo-compact .photo.portrait img{max-height:none}
+ .zoom-hint{opacity:1}
+}
+html{scrollbar-gutter:stable}
+.photo-lightbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:70px 5vw 28px;background:#111910f5;color:#fffdf4;overscroll-behavior:contain}
+.photo-lightbox::backdrop{background:#111910ed}
+.photo-lightbox[open]{display:flex;align-items:center;justify-content:center}
+.photo-lightbox figure{margin:0;max-width:100%;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.photo-lightbox img{display:block;max-width:90vw;max-height:calc(100svh - 150px);width:auto;height:auto;object-fit:contain;pointer-events:auto}
+.photo-lightbox figcaption{max-width:55em;margin-top:18px;text-align:center;font-size:13px;line-height:1.7}
+.lightbox-close{position:absolute;right:24px;top:18px;min-height:44px;padding:10px 17px;border:1px solid #ffffff55;border-radius:3px;background:#ffffff12;color:inherit;cursor:pointer}
+@media(max-width:850px){.photo-lightbox{padding:72px 3vw 24px}.photo-lightbox img{max-width:94vw}.photo-lightbox figcaption{font-size:12px}.lightbox-close{right:12px;top:12px}}

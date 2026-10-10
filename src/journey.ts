@@ -2,11 +2,13 @@ export type Coordinate = [number, number];
 export interface JourneyPhoto {
   id: string; src: string; width: number; height: number; alt: string; caption: string;
   gps: Coordinate | null; locationBasis: string; role: 'opening' | 'photo';
+  presentation?: 'feature' | 'compact' | 'finale';
 }
 export interface Chapter {
   id: string; title: string; date: string; subtitle: string; center: Coordinate;
   locationPrecision: 'photo-gps' | 'chapter'; photos: JourneyPhoto[];
   kind?: 'scenic';
+  mapStops?: { id: string; title: string; center: Coordinate; fromPhotoId: string; locationBasis: string }[];
   poster?: { src: string; width: number; height: number; alt: string };
 }
 export interface Journey {
@@ -19,6 +21,32 @@ export interface Journey {
   chapters: Chapter[];
 }
 export interface ReadingBounds { top: number; height: number }
+/** A chapter may contain several destination areas, without inventing photo GPS. */
+export function mapReadingStages(chapters: Chapter[]) {
+  return chapters.flatMap(chapter => chapter.mapStops?.length
+    ? chapter.mapStops.map(stop => ({ ...chapter, id: stop.id, title: stop.title, center: stop.center }))
+    : [chapter]);
+}
+export function photoMapStage(chapters: Chapter[], chapterIndex: number, photoIndex = -1) {
+  const first = chapters.slice(0, chapterIndex).reduce((total, chapter) => total + (chapter.mapStops?.length || 1), 0);
+  const chapter = chapters[chapterIndex];
+  let local = 0;
+  chapter.mapStops?.forEach((stop, index) => {
+    const start = chapter.photos.findIndex(photo => photo.id === stop.fromPhotoId);
+    if (start >= 0 && photoIndex >= start) local = index;
+  });
+  return first + local;
+}
+/** Group contiguous photo bounds, retaining exact boundaries and reverse scrolling. */
+export function mapStageBounds(bounds: ReadingBounds[], indices: number[]) {
+  const stages: ReadingBounds[] = [];
+  bounds.forEach((bound, index) => {
+    const stage = indices[index];
+    if (!stages[stage]) stages[stage] = { ...bound };
+    else stages[stage].height = bound.top + bound.height - stages[stage].top;
+  });
+  return stages;
+}
 export const bounded = (value: number) => Math.min(1, Math.max(0, value));
 /** Reading follows actual document positions, including images with different aspect ratios. */
 export function readingPosition(bounds: ReadingBounds[], readingY: number) {
