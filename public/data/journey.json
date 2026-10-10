@@ -413,6 +413,17 @@
       "locationPrecision": "chapter",
       "photos": [
         {
+          "id": "duku-road-sign",
+          "src": "/media/journey/duku-road-sign.webp",
+          "width": 1083,
+          "height": 2400,
+          "alt": "途中写有G3033奎独库高速的路牌",
+          "caption": "一路向南，从途中这块路牌开始。",
+          "gps": null,
+          "locationBasis": "用户确认旅途场景；不推断具体拍摄点",
+          "role": "opening"
+        },
+        {
           "id": "P127",
           "src": "/media/journey/P127.webp",
           "width": 2000,
@@ -438,6 +449,17 @@
             42.615183333333334
           ],
           "locationBasis": "照片定位",
+          "role": "photo"
+        },
+        {
+          "id": "duku-bare-mountains",
+          "src": "/media/journey/duku-bare-mountains.webp",
+          "width": 2270,
+          "height": 1024,
+          "alt": "独库公路沿途的裸岩山地",
+          "caption": "一路向南，眼前从绿色草坡换成了裸露的岩壁。",
+          "gps": null,
+          "locationBasis": "用户确认旅途场景；不推断具体拍摄点",
           "role": "photo"
         }
       ],
@@ -510,6 +532,17 @@
           "caption": "博斯腾湖 · 同行的车队",
           "gps": null,
           "locationBasis": "用户确认地点",
+          "role": "photo"
+        },
+        {
+          "id": "bosten-final-group",
+          "src": "/media/journey/bosten-final-group.webp",
+          "width": 1920,
+          "height": 1280,
+          "alt": "博斯腾湖前的同行合照",
+          "caption": "博斯腾湖前，同行的人。",
+          "gps": null,
+          "locationBasis": "用户确认旅途场景；不推断具体拍摄点",
           "role": "photo"
         }
       ],

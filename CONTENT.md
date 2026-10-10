@@ -242,3 +242,13 @@ public/data/journey.json已设editorialSelection，成为当前选片/文案的�
 - D:/xwechat_files/wxid_ttkxchvdy0hi22_e56c/temp/RWTemp/2026-10/9e20f478899dc29eb19741386f9343c8/b50a3ee6756b4f64186a4df75c1ccf3d.jpg → kurdening-roadside-help.webp
 
 车辆照片已转存项目内持久网页素材，不依赖微信临时目录运行。原图只读；两张均方向校正、等比缩小、去EXIF，不裁切。说明为可修改暂定文案。
+
+## 独库地貌过渡与合照收尾（2026-10-10）
+
+独库正文：途中路牌→既有草原公路P127→山谷道路P131→新裸岩山地；借相邻画面体现本次向南行驶所见变化，不概括整个南北疆仅有一种地貌。路牌实际写G3033奎独库高速，不称其为独库公路起点，也不据此推断公路编号或位置。南疆车队之后加入博斯腾湖前合照，为全篇最后一张照片。当前34张正文。
+
+- D:/xwechat_files/wxid_ttkxchvdy0hi22_e56c/temp/RWTemp/2026-10/9e20f478899dc29eb19741386f9343c8/e28077115ec1fa2e3823a68416e0ff7a.jpg → bosten-final-group.webp
+- D:/xwechat_files/wxid_ttkxchvdy0hi22_e56c/temp/RWTemp/2026-10/9e20f478899dc29eb19741386f9343c8/b13d389952681b12b381ea3df8e5ee0e.jpg → duku-road-sign.webp
+- D:/xwechat_files/wxid_ttkxchvdy0hi22_e56c/temp/RWTemp/2026-10/9e20f478899dc29eb19741386f9343c8/dcfbaf4aac6d10548cfb162472685fb8.jpg → duku-bare-mountains.webp
+
+三张均依用户确认归属，未赋予推测坐标；原文件只读，网页副本持久保存在项目中、完整画幅、去EXIF。文案暂定。
