@@ -53,12 +53,34 @@
           "role": "photo"
         },
         {
-          "id": "P006",
-          "src": "/media/journey/P006.webp",
-          "width": 2000,
-          "height": 1333,
-          "alt": "同行者的合影",
-          "caption": "同行者的合影",
+          "id": "sayram-jump",
+          "src": "/media/journey/sayram-jump.webp",
+          "width": 2400,
+          "height": 1600,
+          "alt": "湖边跃起的合影",
+          "caption": "湖边跃起的合影",
+          "gps": null,
+          "locationBasis": "用户确认地点",
+          "role": "photo"
+        },
+        {
+          "id": "sayram-naan",
+          "src": "/media/journey/sayram-naan.webp",
+          "width": 2400,
+          "height": 1600,
+          "alt": "湖边与馕的合影",
+          "caption": "湖边与馕的合影",
+          "gps": null,
+          "locationBasis": "用户确认地点",
+          "role": "photo"
+        },
+        {
+          "id": "sayram-lakeside-pair",
+          "src": "/media/journey/sayram-lakeside-pair.webp",
+          "width": 2400,
+          "height": 1600,
+          "alt": "湖岸上的两个人",
+          "caption": "湖岸上的两个人",
           "gps": null,
           "locationBasis": "用户确认地点",
           "role": "photo"
@@ -246,24 +268,13 @@
           ],
           "locationBasis": "照片定位",
           "role": "photo"
-        },
-        {
-          "id": "P143",
-          "src": "/media/journey/P143.webp",
-          "width": 2000,
-          "height": 1333,
-          "alt": "猎鹰台留影",
-          "caption": "猎鹰台留影",
-          "gps": null,
-          "locationBasis": "用户确认地点",
-          "role": "photo"
         }
       ],
       "poster": {
-        "src": "/media/journey/poster-kalajun.webp",
+        "src": "/media/journey/poster-kalajun-v2.webp",
         "width": 971,
         "height": 1619,
-        "alt": "喀拉峻 - paper collage poster"
+        "alt": "喀拉峻雪山前的身影，纸质拼贴海报"
       }
     },
     {
@@ -276,13 +287,20 @@
         43.2331
       ],
       "locationPrecision": "chapter",
-      "photos": [],
-      "poster": {
-        "src": "/media/journey/poster-tekes.webp",
-        "width": 971,
-        "height": 1619,
-        "alt": "特克斯湖 - paper collage poster"
-      }
+      "photos": [
+        {
+          "id": "P115",
+          "src": "/media/journey/P115.webp",
+          "width": 2000,
+          "height": 902,
+          "alt": "特克斯湖，也叫恰甫其海",
+          "caption": "特克斯湖，也叫恰甫其海",
+          "gps": null,
+          "locationBasis": "用户确认地点",
+          "role": "photo"
+        }
+      ],
+      "kind": "scenic"
     },
     {
       "id": "kurdening",
@@ -399,15 +417,43 @@
     },
     {
       "id": "epilogue",
-      "title": "街巷与归途",
-      "date": "6 月 19—20 日",
-      "subtitle": "库车花帽巷 · 前往博斯腾湖途中",
+      "title": "南疆",
+      "date": "6 月 18—20 日",
+      "subtitle": "库车 · 博斯腾湖",
       "center": [
         85.053346,
         41.8089485
       ],
       "locationPrecision": "chapter",
       "photos": [
+        {
+          "id": "south-kuqa-lamb",
+          "src": "/media/journey/south-kuqa-lamb.webp",
+          "width": 2400,
+          "height": 1083,
+          "alt": "库车 · 手抓羊肉",
+          "caption": "库车 · 手抓羊肉",
+          "gps": [
+            82.98146666666666,
+            41.70019722222222
+          ],
+          "locationBasis": "EXIF CELLID 基站定位，仅支持库车城市范围判断",
+          "role": "photo"
+        },
+        {
+          "id": "south-qiuci-museum",
+          "src": "/media/journey/south-qiuci-museum.webp",
+          "width": 2400,
+          "height": 1080,
+          "alt": "库车 · 龟兹博物馆",
+          "caption": "库车 · 龟兹博物馆",
+          "gps": [
+            82.95753055555556,
+            41.712
+          ],
+          "locationBasis": "用户确认龟兹博物馆；EXIF CELLID 基站定位",
+          "role": "photo"
+        },
         {
           "id": "P132",
           "src": "/media/journey/P132.webp",
@@ -421,6 +467,17 @@
           ],
           "locationBasis": "照片定位",
           "role": "opening"
+        },
+        {
+          "id": "south-bosten-fleet",
+          "src": "/media/journey/south-bosten-fleet.webp",
+          "width": 2275,
+          "height": 1279,
+          "alt": "博斯腾湖 · 同行的车队",
+          "caption": "博斯腾湖 · 同行的车队",
+          "gps": null,
+          "locationBasis": "用户确认地点",
+          "role": "photo"
         }
       ],
       "poster": {

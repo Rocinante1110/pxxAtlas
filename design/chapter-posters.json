@@ -18,11 +18,12 @@
   },
   {
     "id": "kalajun",
-    "photo": "P102",
-    "recipe": "center-low two overlapping gently torn strips from same grassland photo, saturated grass green ink block",
-    "invariants": "rolling treeless grass hills and alternating sunlight and shadow",
-    "prompt": "Create one tall vertical 3:5 editorial travel chapter poster on warm ivory fibrous paper, full-frame flat paper, no border or mockup. Keep about 72% open paper, one photo collage event occupying about 25% of canvas. Layout: center-low two overlapping gently torn strips from same grassland photo, saturated grass green ink block. Consistent restrained zine family, clearly visibly torn paper collage rather than a full-bleed photograph.\n\nUse the attached photograph as an EDIT TARGET with HIGH preservation: retain rolling treeless grass hills and alternating sunlight and shadow. Use recognizable original photographic fragments, do not repaint subjects or invent landscape features. Crop, scale, torn edges and subtle printed grain may change. Introduce only paper and one ink accent.\n\nNo text, letters, numbers, captions, logos or watermarks anywhere; webpage will provide Chinese place title separately. Keep accent solid and visibly saturated around 1.5% of canvas, not merely a dot. Very subtle halftone/scan grain over photographic fragment, pale ivory background rather than heavy yellow aging.\n\nFlat orthographic scanned print, matte absorbent paper, quiet travel memory. Avoid 3D, shadows, commercial posters, dense scrapbook, generic illustrated mountains, full-bleed photo, fake writing. Preserve actual photographed landmarks as recognizable clipped photographs.",
-    "generatedPath": "C:\\Users\\sky\\.codex\\generated_images\\01a0c495-fb6e-7941-82ee-e2496564c731\\exec-d4340f17-d682-4bb8-ae0a-8aed906b24b0.png"
+    "photo": "mmexport1782039025336.jpg",
+    "recipe": "warm ivory paper with torn mountain and traveler photograph collage, green ink accent",
+    "invariants": "single hatted traveler, grass slope, conifers and blue snow mountain silhouette",
+    "prompt": "以指定喀拉峻照片制作竖版暖白纸质旅行海报；保留原图人物和雪山关系，摄影碎片撕边拼贴、明显留白、绿色点缀，无文字。由 imagegen 生成。",
+    "generatedPath": "C:\\Users\\sky\\.codex\\generated_images\\01a0c495-fb6e-7941-82ee-e2496564c731\\exec-20ad16ed-8b66-44dc-a3d6-3c327aae2fe5.png",
+    "sourcePath": "G:\\照片视频\\新疆\\精选\\mmexport1782039025336.jpg"
   },
   {
     "id": "tekes",
@@ -30,7 +31,8 @@
     "recipe": "right-middle irregular wide photographic cutout, cobalt ink band",
     "invariants": "blue lake, green peninsula in foreground, dry pale mountain ridge behind",
     "prompt": "Create one tall vertical 3:5 editorial travel chapter poster on warm ivory fibrous paper, full-frame flat paper, no border or mockup. Keep about 72% open paper, one photo collage event occupying about 25% of canvas. Layout: right-middle irregular wide photographic cutout, cobalt ink band. Consistent restrained zine family, clearly visibly torn paper collage rather than a full-bleed photograph.\n\nUse the attached photograph as an EDIT TARGET with HIGH preservation: retain blue lake, green peninsula in foreground, dry pale mountain ridge behind. Use recognizable original photographic fragments, do not repaint subjects or invent landscape features. Crop, scale, torn edges and subtle printed grain may change. Introduce only paper and one ink accent.\n\nNo text, letters, numbers, captions, logos or watermarks anywhere; webpage will provide Chinese place title separately. Keep accent solid and visibly saturated around 1.5% of canvas, not merely a dot. Very subtle halftone/scan grain over photographic fragment, pale ivory background rather than heavy yellow aging.\n\nFlat orthographic scanned print, matte absorbent paper, quiet travel memory. Avoid 3D, shadows, commercial posters, dense scrapbook, generic illustrated mountains, full-bleed photo, fake writing. Preserve actual photographed landmarks as recognizable clipped photographs.",
-    "generatedPath": "C:\\Users\\sky\\.codex\\generated_images\\01a0c495-fb6e-7941-82ee-e2496564c731\\exec-8bfacd8a-ddeb-4593-b4ed-040f500c52b2.png"
+    "generatedPath": "C:\\Users\\sky\\.codex\\generated_images\\01a0c495-fb6e-7941-82ee-e2496564c731\\exec-8bfacd8a-ddeb-4593-b4ed-040f500c52b2.png",
+    "usage": "historical-only; replaced with raw P115 photograph on 2026-10-10"
   },
   {
     "id": "kurdening",

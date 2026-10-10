@@ -51,11 +51,12 @@ async function start() {
     ${openingMarkup}
     <section class="journey" id="journey" aria-label="旅行照片与联动地图"><div class="story-column">${arrivalMarkup}${data.chapters.map((c, ci) => `
       <section class="chapter reading-stage" id="${escape(c.id)}" aria-labelledby="title-${escape(c.id)}" data-chapter="${ci}">
-        <article class="photo-section chapter-opening ${c.poster ? 'has-chapter-poster' : ''}" data-chapter-index="${ci + offset}">
+        ${c.kind !== 'scenic' ? `<article class="photo-section chapter-opening ${c.poster ? 'has-chapter-poster' : ''}" data-chapter-index="${ci + offset}">
           <div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)}</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>
           ${c.poster ? `<figure class="photo chapter-poster"><img src="${escape(c.poster.src)}" alt="${escape(c.poster.alt)}" width="${c.poster.width}" height="${c.poster.height}" loading="lazy" decoding="async"><span class="media-fallback" hidden>海报暂时无法加载</span></figure>` : ''}
-        </article>
-        ${c.photos.map((p, pi) => `<article class="photo-section" data-chapter-index="${ci + offset}" data-photo-index="${pi}">
+        </article>` : ''}
+        ${c.photos.map((p, pi) => `<article class="photo-section ${c.kind === 'scenic' ? 'scenic-stop' : ''}" data-chapter-index="${ci + offset}" data-photo-index="${pi}">
+          ${c.kind === 'scenic' && pi === 0 ? `<div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)} · 沿途</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>` : ''}
           <div class="photo-layout">${photo(p)}</div>
           <div class="photo-caption"><p>${escape(p.caption)}</p></div>
         </article>`).join('')}

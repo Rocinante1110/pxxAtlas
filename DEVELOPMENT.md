@@ -261,3 +261,11 @@ P087（IMG_20260615_161712.jpg）加入夏塔第三张正文，保留摄影及GP
 - 两张原图只读，网页WebP等比缩小并去除EXIF。雨图GPS null；prepare-journey.py的editorialSelection守卫额外核对arrival.road资源，不覆写人工选片。
 - 继续用户授权本地工作目录与npm检查，无新依赖/后台/企业ONES流程。测试增加机场停留、单调/可逆进度、章节偏移连续性和无arrival兼容。build/lint通过，18项测试通过；生成脚本确认保留7章23张正文。
 - 本轮独立规格、质量及里程碑审查PASS。桌面实测飞机/汽车切换、公路完整展示、进入赛里木湖及雨天收尾正常，无控制台错误；移动端390宽度DOM未溢出（截图接口失败，未声明移动视觉验收）。截图design/22-yining-arrival.png、design/23-road-departure.png。
+
+## 南疆选片与沿途实拍（2026-10-10）
+
+Chapter 增加可选 kind: scenic；该段落不渲染独立章首页，标题与第一张照片放在同一 photo-section，仍参与 reading-stage 和地图连续插值。特克斯湖是唯一使用者，恢复 P115，无海报。其他章节渲染规则不变。末章保留 epilogue ID 避免旧锚点失效，改名南疆并扩充实拍；GPS CELLID 在 locationBasis 明确粗定位，不驱动镜头。
+
+本轮只准备网页 WebP 副本并更新编辑数据，素材原文件不变。prepare-journey.py 的 editorialSelection 分支继续只校验当前资源，避免重新导入旧选片。验证：npm run build、npm run lint、npm test 全部通过（18项既有测试）；28张正文图片均可打开且尺寸与数据一致，新增6张正文副本无EXIF；编辑导入脚本校验通过且未覆盖当前选片。浏览器视觉验收另由主线程完成。
+
+本轮独立规格、质量及小迭代里程碑审查均 PASS。主线程桌面浏览检查特克斯湖原图短段落、喀拉峻新封面、赛里木湖跳跃合影完整构图、南疆博物馆和车队展示正常；页面无已加载损坏图片、无控制台错误。截图 design/kalajun-selection-preview.png。

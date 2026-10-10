@@ -6,6 +6,7 @@ export interface JourneyPhoto {
 export interface Chapter {
   id: string; title: string; date: string; subtitle: string; center: Coordinate;
   locationPrecision: 'photo-gps' | 'chapter'; photos: JourneyPhoto[];
+  kind?: 'scenic';
   poster?: { src: string; width: number; height: number; alt: string };
 }
 export interface Journey {
