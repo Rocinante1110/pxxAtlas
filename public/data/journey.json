@@ -372,17 +372,25 @@
           "role": "photo"
         },
         {
-          "id": "P123",
-          "src": "/media/journey/P123.webp",
-          "width": 2000,
-          "height": 1125,
-          "alt": "库尔德宁沿途的晚光",
-          "caption": "库尔德宁沿途的晚光",
-          "gps": [
-            82.90881666666667,
-            43.24695277777778
-          ],
-          "locationBasis": "照片定位",
+          "id": "kurdening-mountain-road",
+          "src": "/media/journey/kurdening-mountain-road.webp",
+          "width": 2400,
+          "height": 1350,
+          "alt": "库尔德宁景区的道路与山林",
+          "caption": "山林之间，路向远山延伸。",
+          "gps": null,
+          "locationBasis": "用户确认库尔德宁景区；不推断具体停车点",
+          "role": "photo"
+        },
+        {
+          "id": "kurdening-roadside-help",
+          "src": "/media/journey/kurdening-roadside-help.webp",
+          "width": 1350,
+          "height": 2400,
+          "alt": "库尔德宁景区内处理车辆异响的小插曲",
+          "caption": "途中，车轮与刹车处出现异响。在景区工作人员的帮助下，问题解决了。",
+          "gps": null,
+          "locationBasis": "用户确认库尔德宁景区；不推断具体停车点",
           "role": "photo"
         }
       ],
