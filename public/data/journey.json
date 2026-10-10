@@ -231,6 +231,42 @@
       "locationPrecision": "chapter",
       "photos": [
         {
+          "id": "kalajun-rolling-grassland",
+          "src": "/media/journey/kalajun-rolling-grassland.webp",
+          "width": 2400,
+          "height": 1350,
+          "alt": "连绵草坡与远山",
+          "caption": "连绵草坡与远山",
+          "gps": null,
+          "locationBasis": "用户确认喀拉峻；原图GPS为0且状态V，无有效定位",
+          "role": "opening"
+        },
+        {
+          "id": "kalajun-grassland-layers",
+          "src": "/media/journey/kalajun-grassland-layers.webp",
+          "width": 2400,
+          "height": 1350,
+          "alt": "草坡、松林与层层山峦",
+          "caption": "草坡、松林与层层山峦",
+          "gps": null,
+          "locationBasis": "用户确认喀拉峻；原图GPS为0且状态V，无有效定位",
+          "role": "photo"
+        },
+        {
+          "id": "kalajun-flower-meadow",
+          "src": "/media/journey/kalajun-flower-meadow.webp",
+          "width": 1080,
+          "height": 2400,
+          "alt": "走进草原的花丛",
+          "caption": "走进草原的花丛",
+          "gps": [
+            82.20777222222223,
+            43.020069444444445
+          ],
+          "locationBasis": "用户确认喀拉峻；EXIF CELLID基站粗定位，不作为精确拍摄点",
+          "role": "photo"
+        },
+        {
           "id": "P103",
           "src": "/media/journey/P103.webp",
           "width": 2000,
@@ -240,45 +276,6 @@
           "gps": [
             82.19673333333334,
             43.022058333333334
-          ],
-          "locationBasis": "照片定位",
-          "role": "photo"
-        },
-        {
-          "id": "P100",
-          "src": "/media/journey/P100.webp",
-          "width": 900,
-          "height": 1600,
-          "alt": "草坡下的森林",
-          "caption": "草坡下的森林",
-          "gps": [
-            82.19166944444444,
-            43.02503611111111
-          ],
-          "locationBasis": "照片定位",
-          "role": "photo"
-        },
-        {
-          "id": "P024",
-          "src": "/media/journey/P024.webp",
-          "width": 2000,
-          "height": 1125,
-          "alt": "骑马经过草原",
-          "caption": "骑马经过草原",
-          "gps": null,
-          "locationBasis": "用户确认地点",
-          "role": "photo"
-        },
-        {
-          "id": "P110",
-          "src": "/media/journey/P110.webp",
-          "width": 2000,
-          "height": 902,
-          "alt": "沿着草原小路",
-          "caption": "沿着草原小路",
-          "gps": [
-            82.2145,
-            43.009236111111115
           ],
           "locationBasis": "照片定位",
           "role": "photo"
