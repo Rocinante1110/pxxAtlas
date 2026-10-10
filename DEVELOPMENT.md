@@ -243,4 +243,4 @@ P087（IMG_20260615_161712.jpg）加入夏塔第三张正文，保留摄影及GP
 - cover只在视口背景按cover裁切；序章两图使用contain，机上照片桌面最大72svh。移动端改为自然单列，未加入动画或新依赖。ResizeObserver改观察main，使开场排版变化也能重新测量正文锚点。
 - 展示副本由Pillow进行方向校正、RGB、等比缩小/WebP编码quality90，移除EXIF；原图不变。源文件与尺寸见CONTENT。prepare-journey.py保留cover/prologue/opening/title字段，重跑不会退回旧封面或删除序章。三张精选副本已纳入网页资源，本轮无需全量重跑素材脚本。
 - 继续使用现有工作目录与npm验证：用户授权本地连续迭代；没有Make/ONES企业环境。本轮无独立业务层或DAO变动。
-- 自动验证：npm run build、npm run lint及16项现有测试全部通过。主任务实测桌面1265×711与手机390×844：实拍封面、准备照片、机上照片与后续地图连接正常，无控制台错误或横向溢出。截图为design/19-photo-cover.png与design/20-photo-prologue.png。独立规格审查PASS，质量审查仍在进行。
+- 自动验证：npm run build、npm run lint及16项现有测试全部通过。主任务实测桌面1265×711与手机390×844：实拍封面、准备照片、机上照片与后续地图连接正常，无控制台错误或横向溢出。截图为design/19-photo-cover.png与design/20-photo-prologue.png。独立规格、质量及里程碑架构审查均PASS。
