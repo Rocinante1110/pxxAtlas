@@ -14,26 +14,23 @@
       "locationPrecision": "chapter",
       "photos": [
         {
-          "id": "P061",
-          "src": "/media/journey/P061.webp",
-          "width": 2000,
-          "height": 1506,
-          "alt": "花海、湖水和天幕",
-          "caption": "花海、湖水和天幕",
-          "gps": [
-            81.08948888888888,
-            44.70826944444445
-          ],
-          "locationBasis": "照片定位",
-          "role": "opening"
-        },
-        {
           "id": "sayram-guozigou",
           "src": "/media/journey/sayram-guozigou.webp",
           "width": 1440,
           "height": 960,
           "alt": "果子沟大桥",
           "caption": "果子沟大桥",
+          "gps": null,
+          "locationBasis": "用户确认地点",
+          "role": "opening"
+        },
+        {
+          "id": "sayram-lakeside-road",
+          "src": "/media/journey/sayram-lakeside-road.webp",
+          "width": 1259,
+          "height": 1679,
+          "alt": "湖畔公路",
+          "caption": "湖畔公路",
           "gps": null,
           "locationBasis": "用户确认地点",
           "role": "photo"
@@ -48,6 +45,20 @@
           "gps": [
             81.08939722222222,
             44.70823611111111
+          ],
+          "locationBasis": "照片定位",
+          "role": "photo"
+        },
+        {
+          "id": "P061",
+          "src": "/media/journey/P061.webp",
+          "width": 2000,
+          "height": 1506,
+          "alt": "花海、湖水和天幕",
+          "caption": "花海、湖水和天幕",
+          "gps": [
+            81.08948888888888,
+            44.70826944444445
           ],
           "locationBasis": "照片定位",
           "role": "photo"
@@ -86,17 +97,6 @@
           "role": "photo"
         },
         {
-          "id": "sayram-lakeside-road",
-          "src": "/media/journey/sayram-lakeside-road.webp",
-          "width": 1259,
-          "height": 1679,
-          "alt": "湖畔公路",
-          "caption": "湖畔公路",
-          "gps": null,
-          "locationBasis": "用户确认地点",
-          "role": "photo"
-        },
-        {
           "src": "/media/journey/sayram-rain.webp",
           "width": 2400,
           "height": 1350,
@@ -128,6 +128,20 @@
       "locationPrecision": "chapter",
       "photos": [
         {
+          "id": "xiata-distant-mountains",
+          "src": "/media/journey/xiata-distant-mountains.webp",
+          "width": 2400,
+          "height": 1800,
+          "alt": "远望夏塔雪山",
+          "caption": "远望夏塔雪山",
+          "gps": [
+            80.8063805556,
+            42.5071972222
+          ],
+          "locationBasis": "EXIF CELLID 基站定位，仅支持夏塔一带范围判断",
+          "role": "photo"
+        },
+        {
           "id": "P072",
           "src": "/media/journey/P072.webp",
           "width": 2000,
@@ -137,20 +151,6 @@
           "gps": [
             80.828975,
             42.471192
-          ],
-          "locationBasis": "照片定位",
-          "role": "photo"
-        },
-        {
-          "id": "P087",
-          "src": "/media/journey/P087.webp",
-          "width": 1687,
-          "height": 3000,
-          "alt": "大家趴在树干上的合影",
-          "caption": "大家趴在树干上的合影",
-          "gps": [
-            80.835055,
-            42.465617
           ],
           "locationBasis": "照片定位",
           "role": "photo"
@@ -184,17 +184,31 @@
           "role": "photo"
         },
         {
-          "id": "P092",
-          "src": "/media/journey/P092.webp",
-          "width": 2000,
-          "height": 900,
-          "alt": "离开夏塔后，昭苏至特克斯途中遇见彩虹",
-          "caption": "离开夏塔后，昭苏至特克斯途中遇见彩虹",
+          "id": "xiata-tree-group",
+          "src": "/media/journey/xiata-tree-group.webp",
+          "width": 2400,
+          "height": 1350,
+          "alt": "大家趴在树干上的合影",
+          "caption": "大家趴在树干上的合影",
           "gps": [
-            81.4269388888889,
-            42.95080277777778
+            80.835055,
+            42.465617
           ],
-          "locationBasis": "照片定位",
+          "locationBasis": "EXIF NETWORK 网络定位，仅支持夏塔一带范围判断",
+          "role": "photo"
+        },
+        {
+          "id": "xiata-double-rainbow",
+          "src": "/media/journey/xiata-double-rainbow.webp",
+          "width": 2400,
+          "height": 1080,
+          "alt": "离开夏塔后，途中遇见双彩虹",
+          "caption": "没想到，路上还有一道双彩虹。",
+          "gps": [
+            81.4269388889,
+            42.9508027778
+          ],
+          "locationBasis": "EXIF CELLID 基站定位，仅支持离开夏塔后沿途范围判断",
           "role": "photo"
         }
       ],
@@ -267,6 +281,20 @@
             43.009236111111115
           ],
           "locationBasis": "照片定位",
+          "role": "photo"
+        },
+        {
+          "id": "kalajun-roadside-house",
+          "src": "/media/journey/kalajun-roadside-house.webp",
+          "width": 2400,
+          "height": 1083,
+          "alt": "草原沿途的小屋",
+          "caption": "草原沿途的小屋",
+          "gps": [
+            82.0318,
+            43.0526138889
+          ],
+          "locationBasis": "EXIF CELLID 基站定位，结合当日行程推断为喀拉峻一带；具体道路和村庄未确认",
           "role": "photo"
         }
       ],
