@@ -3,6 +3,21 @@ from pathlib import Path
 from PIL import Image,ImageOps
 import json
 root=Path(__file__).resolve().parents[1]
+# Once the owner starts curating, journey.json is the editorial source of truth.
+# Re-running the initial importer must not restore removed photos or overwrite
+# captions, covers, or poster-only chapters. Web copies are already prepared.
+previous=root/'public/data/journey.json'
+if previous.exists():
+ curated=json.loads(previous.read_text(encoding='utf-8'))
+ if curated.get('editorialSelection'):
+  assets=[p['src'] for c in curated['chapters'] for p in c['photos']]
+  assets += [c['poster']['src'] for c in curated['chapters'] if c.get('poster')]
+  if curated.get('cover'): assets.append(curated['cover']['src'])
+  assets += [p['src'] for p in curated.get('prologue',{}).values()]
+  missing=[src for src in assets if not (root/'public'/src.lstrip('/')).is_file()]
+  if missing: raise SystemExit('Missing curated assets: '+', '.join(missing))
+  print(json.dumps({'mode':'preserved-editorial-selection','chapters':len(curated['chapters']),'photos':sum(len(c['photos']) for c in curated['chapters'])}))
+  raise SystemExit(0)
 rows=json.loads((root/'assets/review/2026-10-09/usb-inventory.json').read_text(encoding='utf-8'))['photos']
 media=root/'public/media/journey';media.mkdir(parents=True,exist_ok=True)
 spec=[

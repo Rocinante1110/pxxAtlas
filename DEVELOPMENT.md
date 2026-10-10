@@ -244,3 +244,11 @@ P087（IMG_20260615_161712.jpg）加入夏塔第三张正文，保留摄影及GP
 - 展示副本由Pillow进行方向校正、RGB、等比缩小/WebP编码quality90，移除EXIF；原图不变。源文件与尺寸见CONTENT。prepare-journey.py保留cover/prologue/opening/title字段，重跑不会退回旧封面或删除序章。三张精选副本已纳入网页资源，本轮无需全量重跑素材脚本。
 - 继续使用现有工作目录与npm验证：用户授权本地连续迭代；没有Make/ONES企业环境。本轮无独立业务层或DAO变动。
 - 自动验证：npm run build、npm run lint及16项现有测试全部通过。主任务实测桌面1265×711与手机390×844：实拍封面、准备照片、机上照片与后续地图连接正常，无控制台错误或横向溢出。截图为design/19-photo-cover.png与design/20-photo-prologue.png。独立规格、质量及里程碑架构审查均PASS。
+
+## 2026-10-10 章节海报去重与赛里木湖精选替换
+
+- public/data/journey.json保留7章，删除6张当前章海报原素材正文；特克斯湖photos为空但poster保留。main.ts允许有海报的空正文章，封面回退可用任意正文或章海报；章节阅读和地图由chapter-opening继续提供锚点。
+- 赛里木湖海报基于精选_DSC2188.JPG由imagegen生成，使用poster-sayram-v2.webp；design/chapter-posters.json记录新来源。P061已不再是当前海报来源，因此正文保留。两张替换照片使用独立语义ID/资源名，GPS为null，不继承旧照片坐标。
+- 本规则覆盖上方初始导入脚本使用说明。素材生成器增加editorialSelection保护：编辑开始后，journey.json为来源，脚本核对所引用资源并退出，不再执行初始全量候选导入。重跑不会覆写标题、海报、文案、选片或poster-only章节；新增照片的网页副本由编辑步骤准备。
+- 不引入依赖、后台或新流程文档。原图只读；机场/道路序章/雨天段本轮只记录讨论，未实现。
+- 验证：build、lint、16项现有测试通过；生成脚本重跑后journey.json哈希不变。浏览器检查新章海报、两张替换照片、特克斯单封面章及地图导航正常，无控制台错误。独立规格、质量与本轮里程碑审查均PASS。截图design/21-sayram-new-cover.png。

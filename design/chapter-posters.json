@@ -1,11 +1,12 @@
 [
   {
     "id": "sayram",
-    "photo": "P061",
-    "recipe": "lower-left floating torn horizontal photograph, lake blue as ink anchor",
-    "invariants": "snowy distant ridge, blue lake, flower meadow, small canopy and tiny seated people",
-    "prompt": "Create one tall vertical 3:5 editorial travel chapter poster on warm ivory fibrous paper, full-frame flat paper, no border or mockup. Keep about 72% open paper, one photo collage event occupying about 25% of canvas. Layout: lower-left floating torn horizontal photograph, lake blue as ink anchor. Consistent restrained zine family, clearly visibly torn paper collage rather than a full-bleed photograph.\n\nUse the attached photograph as an EDIT TARGET with HIGH preservation: retain snowy distant ridge, blue lake, flower meadow, small canopy and tiny seated people. Use recognizable original photographic fragments, do not repaint subjects or invent landscape features. Crop, scale, torn edges and subtle printed grain may change. Introduce only paper and one ink accent.\n\nNo text, letters, numbers, captions, logos or watermarks anywhere; webpage will provide Chinese place title separately. Keep accent solid and visibly saturated around 1.5% of canvas, not merely a dot. Very subtle halftone/scan grain over photographic fragment, pale ivory background rather than heavy yellow aging.\n\nFlat orthographic scanned print, matte absorbent paper, quiet travel memory. Avoid 3D, shadows, commercial posters, dense scrapbook, generic illustrated mountains, full-bleed photo, fake writing. Preserve actual photographed landmarks as recognizable clipped photographs.",
-    "generatedPath": "C:\\Users\\sky\\.codex\\generated_images\\01a0c495-fb6e-7941-82ee-e2496564c731\\exec-bf3c9bbd-2634-44f4-92ae-656d64206015.png"
+    "photo": "_DSC2188.JPG",
+    "recipe": "warm ivory paper with a torn lake landscape collage and blue accent",
+    "invariants": "clouds, mountain ridge, lake and flower meadow from the supplied image",
+    "prompt": "本轮提示摘要：以_DSC2188.JPG生成竖版纸质旅行海报，保留云、远山、湖面与花海，明显撕边拼贴和暖白留白、蓝色点缀，不加文字。完整海报由imagegen生成，不是CSS滤镜。",
+    "generatedPath": "C:\\Users\\sky\\.codex\\generated_images\\01a0c495-fb6e-7941-82ee-e2496564c731\\exec-878dce93-bbf7-4957-bf79-fee004a35690.png",
+    "sourcePath": "G:/照片视频/新疆/精选/_DSC2188.JPG"
   },
   {
     "id": "xiata",

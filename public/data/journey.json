@@ -28,17 +28,14 @@
           "role": "opening"
         },
         {
-          "id": "P059",
-          "src": "/media/journey/P059.webp",
-          "width": 1205,
-          "height": 1600,
-          "alt": "湖边的人",
-          "caption": "湖边的人",
-          "gps": [
-            81.09004444444444,
-            44.7072
-          ],
-          "locationBasis": "照片定位",
+          "id": "sayram-guozigou",
+          "src": "/media/journey/sayram-guozigou.webp",
+          "width": 1440,
+          "height": 960,
+          "alt": "果子沟大桥",
+          "caption": "果子沟大桥",
+          "gps": null,
+          "locationBasis": "用户确认地点",
           "role": "photo"
         },
         {
@@ -67,25 +64,22 @@
           "role": "photo"
         },
         {
-          "id": "P145",
-          "src": "/media/journey/P145.webp",
-          "width": 900,
-          "height": 1600,
-          "alt": "车内片段",
-          "caption": "车内片段",
-          "gps": [
-            81.14116100000001,
-            44.72946
-          ],
-          "locationBasis": "照片定位",
+          "id": "sayram-lakeside-road",
+          "src": "/media/journey/sayram-lakeside-road.webp",
+          "width": 1259,
+          "height": 1679,
+          "alt": "湖畔公路",
+          "caption": "湖畔公路",
+          "gps": null,
+          "locationBasis": "用户确认地点",
           "role": "photo"
         }
       ],
       "poster": {
-        "src": "/media/journey/poster-sayram.webp",
+        "src": "/media/journey/poster-sayram-v2.webp",
         "width": 971,
         "height": 1619,
-        "alt": "赛里木湖 - paper collage poster"
+        "alt": "赛里木湖的云、湖面与花海纸质拼贴海报"
       }
     },
     {
@@ -99,20 +93,6 @@
       ],
       "locationPrecision": "chapter",
       "photos": [
-        {
-          "id": "P079",
-          "src": "/media/journey/P079.webp",
-          "width": 2000,
-          "height": 1125,
-          "alt": "雪峰与松林",
-          "caption": "雪峰与松林",
-          "gps": [
-            80.83346666666667,
-            42.467058333333334
-          ],
-          "locationBasis": "照片定位",
-          "role": "opening"
-        },
         {
           "id": "P072",
           "src": "/media/journey/P072.webp",
@@ -203,20 +183,6 @@
       "locationPrecision": "chapter",
       "photos": [
         {
-          "id": "P102",
-          "src": "/media/journey/P102.webp",
-          "width": 2000,
-          "height": 900,
-          "alt": "草原上的光影",
-          "caption": "草原上的光影",
-          "gps": [
-            82.19600277777778,
-            43.022483333333334
-          ],
-          "locationBasis": "照片定位",
-          "role": "opening"
-        },
-        {
           "id": "P103",
           "src": "/media/journey/P103.webp",
           "width": 2000,
@@ -298,19 +264,7 @@
         43.2331
       ],
       "locationPrecision": "chapter",
-      "photos": [
-        {
-          "id": "P115",
-          "src": "/media/journey/P115.webp",
-          "width": 2000,
-          "height": 902,
-          "alt": "特克斯湖，也叫恰甫其海",
-          "caption": "特克斯湖，也叫恰甫其海",
-          "gps": null,
-          "locationBasis": "用户确认地点",
-          "role": "opening"
-        }
-      ],
+      "photos": [],
       "poster": {
         "src": "/media/journey/poster-tekes.webp",
         "width": 971,
@@ -329,17 +283,6 @@
       ],
       "locationPrecision": "chapter",
       "photos": [
-        {
-          "id": "P116",
-          "src": "/media/journey/P116.webp",
-          "width": 2000,
-          "height": 902,
-          "alt": "山谷里的花",
-          "caption": "山谷里的花",
-          "gps": null,
-          "locationBasis": "用户确认地点",
-          "role": "opening"
-        },
         {
           "id": "P032",
           "src": "/media/journey/P032.webp",
@@ -407,20 +350,6 @@
       "locationPrecision": "chapter",
       "photos": [
         {
-          "id": "P126",
-          "src": "/media/journey/P126.webp",
-          "width": 2000,
-          "height": 902,
-          "alt": "山间弯道",
-          "caption": "山间弯道",
-          "gps": [
-            84.36652777777778,
-            43.168299999999995
-          ],
-          "locationBasis": "照片定位",
-          "role": "opening"
-        },
-        {
           "id": "P127",
           "src": "/media/journey/P127.webp",
           "width": 2000,
@@ -480,20 +409,6 @@
           ],
           "locationBasis": "照片定位",
           "role": "opening"
-        },
-        {
-          "id": "P133",
-          "src": "/media/journey/P133.webp",
-          "width": 2000,
-          "height": 1125,
-          "alt": "前往博斯腾湖途中",
-          "caption": "前往博斯腾湖途中",
-          "gps": [
-            87.17906388888889,
-            41.901402777777776
-          ],
-          "locationBasis": "照片定位",
-          "role": "photo"
         }
       ],
       "poster": {
@@ -548,5 +463,6 @@
       "alt": "飞机上拍下的雪山",
       "caption": "舷窗之外，雪山铺展开来。"
     }
-  }
+  },
+  "editorialSelection": true
 }

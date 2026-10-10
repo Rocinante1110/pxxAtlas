@@ -26,10 +26,12 @@ async function start() {
   const response = await fetch('/data/journey.json');
   if (!response.ok) throw new Error('Journey unavailable');
   const data = await response.json() as Journey;
-  if (!data.chapters?.length || data.chapters.some(c => !c.photos?.length)) throw new Error('Empty journey');
-  const cover = data.chapters.find(c => c.title.includes('喀拉峻'))?.photos.find(p => p.role === 'opening') ?? data.chapters[0].photos[0];
+  if (!data.chapters?.length || data.chapters.some(c => !Array.isArray(c.photos) || (!c.photos.length && !c.poster))) throw new Error('Empty journey');
+  const cover = data.chapters.find(c => c.title.includes('喀拉峻'))?.photos.find(p => p.role === 'opening') ?? data.chapters.flatMap(c => c.photos)[0] ?? data.chapters.find(c => c.poster)?.poster;
   const coverAsset = data.cover ?? (data.coverPoster ? { src: data.coverPoster, width: data.coverPosterWidth ?? 1672, height: data.coverPosterHeight ?? 941, alt: data.coverPosterAlt ?? '新疆旅行海报', kind: 'poster' as const } : null);
-  const coverMarkup = photo(coverAsset ?? cover, true);
+  const coverImage = coverAsset ?? cover;
+  if (!coverImage) throw new Error('Missing cover');
+  const coverMarkup = photo(coverImage, true);
   const openingParagraphs = (data.opening?.paragraphs ?? ['把沿途的风景，与同行的时光，留在这里。']).map(p => `<p>${escape(p)}</p>`).join('');
   const openingMarkup = data.prologue ? `
     <section id="opening" class="prologue" aria-labelledby="opening-title">
