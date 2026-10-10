@@ -14,6 +14,7 @@ if previous.exists():
   assets += [c['poster']['src'] for c in curated['chapters'] if c.get('poster')]
   if curated.get('cover'): assets.append(curated['cover']['src'])
   assets += [p['src'] for p in curated.get('prologue',{}).values()]
+  if curated.get('arrival'): assets.append(curated['arrival']['road']['src'])
   missing=[src for src in assets if not (root/'public'/src.lstrip('/')).is_file()]
   if missing: raise SystemExit('Missing curated assets: '+', '.join(missing))
   print(json.dumps({'mode':'preserved-editorial-selection','chapters':len(curated['chapters']),'photos':sum(len(c['photos']) for c in curated['chapters'])}))

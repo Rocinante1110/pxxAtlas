@@ -14,6 +14,7 @@ export interface Journey {
   coverPosterWidth?: number; coverPosterHeight?: number; coverPosterAlt?: string;
   opening?: { heading: string; paragraphs: string[]; provisional?: boolean };
   prologue?: { preparation: { src: string; width: number; height: number; alt: string; caption: string }; flight: { src: string; width: number; height: number; alt: string; caption: string } };
+  arrival?: { id: string; title: string; center: Coordinate; road: Pick<JourneyPhoto, 'src' | 'width' | 'height' | 'alt' | 'caption'> };
   chapters: Chapter[];
 }
 export interface ReadingBounds { top: number; height: number }
@@ -38,4 +39,11 @@ export function cameraProgress(chapter: number, local: number, count: number) {
 /** Keep bookmarks from the two former ending chapters usable. */
 export function canonicalChapterId(id: string) {
   return id === 'kuqa' || id === 'bosten' ? 'epilogue' : id;
+}
+
+/** Arrival holds at the airport, then travels during the road image, joining chapter 1 continuously. */
+export function stageProgress(stage: number, local: number, count: number, hasArrival: boolean) {
+  if (!hasArrival || stage > 0) return cameraProgress(stage, local, count);
+  const driving = bounded((local - .35) / .65);
+  return count < 2 ? 0 : driving * driving * (3 - 2 * driving) / (count - 1);
 }

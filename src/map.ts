@@ -28,6 +28,9 @@ export class StoryMap {
   private camera = element('g');
   private active = element('path', { class: 'route-active' });
   private marker = element('g');
+  private plane = element('g', { class: 'transport-icon plane-icon' });
+  private car = element('g', { class: 'transport-icon car-icon' });
+  private arrivalPlayed = false;
   private connector = element('path', { class: 'photo-connector' });
   private connectedPhoto: HTMLImageElement | null = null;
   private tx = 0; private ty = 0; private scale = 1;
@@ -36,6 +39,9 @@ export class StoryMap {
   private width = 1; private height = 1;
   private state: { progress: number; chapter: number; reduced: boolean } = { progress: 0, chapter: 0, reduced: false };
   constructor(private svg: SVGSVGElement, private fallback: HTMLElement, private chapters: Chapter[]) {
+    this.plane.append(element('path', { d: 'M0 -10 L2 -2 L9 3 L9 5 L2 2 L2 7 L5 9 L5 10 L0 9 L-5 10 L-5 9 L-2 7 L-2 2 L-9 5 L-9 3 L-2 -2 Z' }));
+    this.car.append(element('path', { d: 'M-7 -4 L-5 -9 L5 -9 L7 -4 L8 -2 L8 7 L5 7 L5 5 L-5 5 L-5 7 L-8 7 L-8 -2 Z M-4 -6 L4 -6 L5 -2 L-5 -2 Z', 'fill-rule': 'evenodd' }));
+    this.marker.append(this.plane, this.car);
     this.marker.append(element('circle', { r: '12', class: 'marker-halo' }), element('circle', { r: '4', class: 'marker-core' }));
   }
 
@@ -104,6 +110,7 @@ export class StoryMap {
       const label = element('text', { x: String(x + 8), y: String(y + (i % 2 ? 16 : -9)), class: 'node-label' });
       label.textContent = c.title; this.camera.append(label); this.labels.push(label);
     }
+    this.marker.append(this.plane, this.car);
     this.camera.append(this.marker);
     this.update(this.state.progress, this.state.chapter, this.state.reduced);
   }
@@ -127,6 +134,18 @@ export class StoryMap {
       label.classList.toggle('current', index === chapter);
       label.textContent = this.chapters[index].title;
     });
+  }
+
+  /** Only the arrival stage uses transport symbols; animation begins when visible. */
+  transport(kind: 'plane' | 'car' | null, visible: boolean, reduced: boolean) {
+    this.plane.style.display = kind === 'plane' ? 'inline' : 'none';
+    this.car.style.display = kind === 'car' ? 'inline' : 'none';
+    this.marker.classList.toggle('has-transport', kind !== null);
+    if (visible && kind === 'plane' && !this.arrivalPlayed) {
+      this.arrivalPlayed = true;
+      if (!reduced) this.plane.animate([{ opacity: 0, transform: 'translate(8px, -12px) scale(.8)' }, { opacity: 1, transform: 'translate(0, 0) scale(1)' }], { duration: 850, easing: 'ease-out' });
+    }
+    if (reduced) this.plane.getAnimations().forEach(animation => animation.cancel());
   }
 
   /** Visual association with the chapter area, never a photo's inferred bearing. */

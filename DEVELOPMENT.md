@@ -252,3 +252,12 @@ P087（IMG_20260615_161712.jpg）加入夏塔第三张正文，保留摄影及GP
 - 本规则覆盖上方初始导入脚本使用说明。素材生成器增加editorialSelection保护：编辑开始后，journey.json为来源，脚本核对所引用资源并退出，不再执行初始全量候选导入。重跑不会覆写标题、海报、文案、选片或poster-only章节；新增照片的网页副本由编辑步骤准备。
 - 不引入依赖、后台或新流程文档。原图只读；机场/道路序章/雨天段本轮只记录讨论，未实现。
 - 验证：build、lint、16项现有测试通过；生成脚本重跑后journey.json哈希不变。浏览器检查新章海报、两张替换照片、特克斯单封面章及地图导航正常，无控制台错误。独立规格、质量与本轮里程碑审查均PASS。截图design/21-sayram-new-cover.png。
+
+## 2026-10-10 机场抵达、上路与雨天段
+
+- Journey.arrival为可选的设施地点与公路影像，main将其与7章投影为8个地图stage；`.reading-stage`负责整体进度，`.chapter`仍只有7章。共用原全幅sticky StoryMap，无重复地图实例。缺省arrival保留原逻辑。
+- stageProgress在抵达段前35%停机场，随后平滑驶向下一stage，终点与赛里木湖起点一致。原章节cameraProgress、统一followProgress时间阻尼和cameraZoom继续生效。road照片不调用位置锥形连接，避免将途中照片标到机场。
+- 小飞机/汽车使用本地SVG，机场进入可见范围才播放一次短抵达动画；减少动态时不播放，切换减少动态会取消已有动画。不虚构长航线。地图节点坐标来源与内容边界见CONTENT.md。
+- 两张原图只读，网页WebP等比缩小并去除EXIF。雨图GPS null；prepare-journey.py的editorialSelection守卫额外核对arrival.road资源，不覆写人工选片。
+- 继续用户授权本地工作目录与npm检查，无新依赖/后台/企业ONES流程。测试增加机场停留、单调/可逆进度、章节偏移连续性和无arrival兼容。build/lint通过，18项测试通过；生成脚本确认保留7章23张正文。
+- 本轮独立规格、质量及里程碑审查PASS。桌面实测飞机/汽车切换、公路完整展示、进入赛里木湖及雨天收尾正常，无控制台错误；移动端390宽度DOM未溢出（截图接口失败，未声明移动视觉验收）。截图design/22-yining-arrival.png、design/23-road-departure.png。

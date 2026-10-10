@@ -1,8 +1,8 @@
 import './style.css';
 import { StoryMap } from './map';
 import { followProgress } from './motion';
-import { readingPosition, cameraProgress, canonicalChapterId } from './journey';
-import type { Journey, JourneyPhoto, ReadingBounds } from './journey';
+import { readingPosition, stageProgress, canonicalChapterId } from './journey';
+import type { Chapter, Journey, JourneyPhoto, ReadingBounds } from './journey';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('Missing app root');
@@ -38,23 +38,29 @@ async function start() {
       <div class="prologue-preparation"><div class="prologue-copy"><p class="eyebrow">序章 · 出发之前</p><h2 id="opening-title">${escape(data.opening?.heading ?? '从准备出发开始')}</h2>${openingParagraphs}<p class="prologue-caption">${escape(data.prologue.preparation.caption)}</p></div><div class="prologue-preparation-image">${photo(data.prologue.preparation)}</div></div>
       <div class="prologue-flight"><div class="prologue-flight-heading"><p class="eyebrow">在空中</p><p>${escape(data.prologue.flight.caption)}</p></div>${photo(data.prologue.flight)}<a class="prologue-continue" href="#journey">走进沿途 ↓</a></div>
     </section>` : `<section id="opening" class="opening-note" aria-labelledby="opening-title"><p class="eyebrow">出发之前</p><h2 id="opening-title">${escape(data.opening?.heading ?? '一路向远方')}</h2>${openingParagraphs}<a href="#journey" aria-label="继续浏览旅程">↓</a></section>`;
+  const offset = data.arrival ? 1 : 0;
+  const mapStages: Chapter[] = data.arrival ? [{ id: data.arrival.id, title: data.arrival.title, center: data.arrival.center, date: '6 月 13 日', subtitle: '', locationPrecision: 'chapter', photos: [] }, ...data.chapters] : data.chapters;
+  const arrivalMarkup = data.arrival ? `<section class="arrival-stage reading-stage" id="${escape(data.arrival.id)}" aria-labelledby="arrival-title">
+    <article class="photo-section arrival-stop" data-chapter-index="0"><p class="eyebrow">6 月 13 日 · 抵达</p><h2 id="arrival-title">伊宁机场</h2><p>落地，旅程从这里开始。</p><span class="arrival-rule" aria-hidden="true"></span><p class="arrival-destination">下一站 · 赛里木湖</p></article>
+    <article class="photo-section arrival-road" data-chapter-index="0"><div class="photo-layout">${photo(data.arrival.road)}</div><div class="photo-caption"><p>${escape(data.arrival.road.caption)}</p></div></article>
+  </section>` : '';
   if (!root) return;
   root.innerHTML = `
     <header class="site-header"><a class="wordmark" href="#top">${escape(data.title)}<span>旅行影像 / 2026</span></a><a href="#journey">沿途 <span>↓</span></a></header>
     <main><section class="cover ${coverAsset ? 'has-cover' : ''} ${coverAsset?.kind === 'photo' ? 'has-photo-cover' : ''}" id="top" aria-labelledby="cover-title"><div class="cover-title"><p class="eyebrow">新疆 · 自驾旅行</p><h1 id="cover-title">${escape(data.title)}</h1><p class="cover-date">${escape(data.dates)}</p></div><div class="cover-image">${coverMarkup}</div><div class="cover-bottom"><span>一路所见</span><a href="#opening">开始浏览 ↓</a></div></section>
     ${openingMarkup}
-    <section class="journey" id="journey" aria-label="旅行照片与联动地图"><div class="story-column">${data.chapters.map((c, ci) => `
-      <section class="chapter" id="${escape(c.id)}" aria-labelledby="title-${escape(c.id)}" data-chapter="${ci}">
-        <article class="photo-section chapter-opening ${c.poster ? 'has-chapter-poster' : ''}" data-chapter-index="${ci}">
+    <section class="journey" id="journey" aria-label="旅行照片与联动地图"><div class="story-column">${arrivalMarkup}${data.chapters.map((c, ci) => `
+      <section class="chapter reading-stage" id="${escape(c.id)}" aria-labelledby="title-${escape(c.id)}" data-chapter="${ci}">
+        <article class="photo-section chapter-opening ${c.poster ? 'has-chapter-poster' : ''}" data-chapter-index="${ci + offset}">
           <div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)}</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>
           ${c.poster ? `<figure class="photo chapter-poster"><img src="${escape(c.poster.src)}" alt="${escape(c.poster.alt)}" width="${c.poster.width}" height="${c.poster.height}" loading="lazy" decoding="async"><span class="media-fallback" hidden>海报暂时无法加载</span></figure>` : ''}
         </article>
-        ${c.photos.map((p, pi) => `<article class="photo-section" data-chapter-index="${ci}" data-photo-index="${pi}">
+        ${c.photos.map((p, pi) => `<article class="photo-section" data-chapter-index="${ci + offset}" data-photo-index="${pi}">
           <div class="photo-layout">${photo(p)}</div>
           <div class="photo-caption"><p>${escape(p.caption)}</p></div>
         </article>`).join('')}
       </section>`).join('')}</div>
-      <aside class="map-side" aria-label="随阅读联动的行程地图"><div class="map-heading"><div><p class="eyebrow">沿途地点</p><h2 class="map-title"></h2></div><span class="north">↑<small>北</small></span></div><div class="map-canvas"><svg class="story-map" role="img" aria-label="旅行地点连线示意，非实际行车轨迹"></svg><p class="map-fallback" role="status" hidden></p></div><p class="map-disclaimer">地点与连线为行程示意</p><nav class="chapter-nav" aria-label="跳转章节">${data.chapters.map(c => `<a href="#${escape(c.id)}" title="${escape(c.title)}">${escape(c.title)}</a>`).join('')}</nav><div class="map-footer"><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a></span><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noreferrer">地形 Mapzen · USGS · NOAA</a></div><div class="reading-track"><span></span></div></aside>
+      <aside class="map-side" aria-label="随阅读联动的行程地图"><div class="map-heading"><div><p class="eyebrow">沿途地点</p><h2 class="map-title"></h2></div><span class="north">↑<small>北</small></span></div><div class="map-canvas"><svg class="story-map" role="img" aria-label="旅行地点连线示意，非实际行车轨迹"></svg><p class="map-fallback" role="status" hidden></p></div><p class="map-disclaimer">地点与连线为行程示意</p><nav class="chapter-nav" aria-label="跳转章节">${mapStages.map(c => `<a href="#${escape(c.id)}" title="${escape(c.title)}">${escape(c.title)}</a>`).join('')}</nav><div class="map-footer"><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a></span><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noreferrer">地形 Mapzen · USGS · NOAA</a></div><div class="reading-track"><span></span></div></aside>
     </section><footer class="ending"><p class="eyebrow">${escape(data.dates)}</p><h2>${escape(data.title)}</h2><p>照片留住的，是这一路。</p><a href="#top">回到封面 ↑</a></footer></main>`;
 
   const get = <T extends Element>(selector: string): T => {
@@ -63,12 +69,12 @@ async function start() {
     return node;
   };
   const sections = [...document.querySelectorAll<HTMLElement>('.photo-section')];
-  const chapters = [...document.querySelectorAll<HTMLElement>('.chapter')];
+  const chapters = [...document.querySelectorAll<HTMLElement>('.reading-stage')];
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.chapter-nav a')];
-  const map = new StoryMap(get<SVGSVGElement>('.story-map'), get<HTMLElement>('.map-fallback'), data.chapters);
+  const map = new StoryMap(get<SVGSVGElement>('.story-map'), get<HTMLElement>('.map-fallback'), mapStages);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let sectionBounds: ReadingBounds[] = []; let chapterBounds: ReadingBounds[] = []; let frame = 0; let last = -1;
-  let displayedProgress: number | null = null; let previousTime = 0;
+  let displayedProgress: number | null = null; let previousTime = 0; let lastTitle = '';
   const measure = () => {
     const bounds = (node: HTMLElement) => ({ top: node.getBoundingClientRect().top + scrollY, height: node.offsetHeight });
     sectionBounds = sections.map(bounds); chapterBounds = chapters.map(bounds);
@@ -79,20 +85,27 @@ async function start() {
     const current = readingPosition(sectionBounds, readingY);
     const node = sections[current.index];
     const ci = Number(node.dataset.chapterIndex);
-    const c = data.chapters[ci];
+    const c = mapStages[ci];
     const chapter = readingPosition(chapterBounds, readingY);
-    const progress = cameraProgress(chapter.index, chapter.local, data.chapters.length);
+    const progress = stageProgress(chapter.index, chapter.local, mapStages.length, !!data.arrival);
+    const mapTitle = data.arrival && ci === 0 && node.classList.contains('arrival-road') ? '前往赛里木湖' : c.title;
+    if (lastTitle !== mapTitle) {
+      lastTitle = mapTitle;
+      const title = get<HTMLElement>('.map-title');
+      title.textContent = mapTitle;
+      if (!motion.matches) { title.getAnimations().forEach(animation => animation.cancel()); title.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 300 }); }
+    }
     if (last !== ci) {
       last = ci;
-      const title = get<HTMLElement>('.map-title');
-      title.textContent = c.title;
-      if (!motion.matches) { title.getAnimations().forEach(animation => animation.cancel()); title.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 300 }); }
       links.forEach((link, index) => { link.classList.toggle('active', index === ci); if (index === ci) link.setAttribute('aria-current', 'step'); else link.removeAttribute('aria-current'); });
     }
     displayedProgress = displayedProgress === null || motion.matches ? progress : followProgress(displayedProgress, progress, previousTime ? time - previousTime : 16);
     previousTime = time;
     map.update(displayedProgress, ci, motion.matches);
-    map.connect(node.querySelector<HTMLImageElement>('.photo-layout img'), ci);
+    const arriving = !!data.arrival && ci === 0;
+    const stageRect = chapters[0].getBoundingClientRect();
+    map.transport(arriving ? (node.classList.contains('arrival-road') ? 'car' : 'plane') : null, arriving && stageRect.top < innerHeight * .8 && stageRect.bottom > 0, motion.matches);
+    map.connect(arriving ? null : node.querySelector<HTMLImageElement>('.photo-layout img'), ci);
     if (displayedProgress !== progress) frame = requestAnimationFrame(render);
     else previousTime = 0;
     get<HTMLElement>('.reading-track span').style.transform = `scaleX(${(current.index + current.local) / sections.length})`;

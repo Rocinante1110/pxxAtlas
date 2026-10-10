@@ -73,6 +73,18 @@
           "gps": null,
           "locationBasis": "用户确认地点",
           "role": "photo"
+        },
+        {
+          "src": "/media/journey/sayram-rain.webp",
+          "width": 2400,
+          "height": 1350,
+          "alt": "赛里木湖途中，雨云笼罩公路",
+          "caption": "一场雨打乱了计划，没能爬上松树头，留下一点遗憾。",
+          "id": "sayram-rain",
+          "gps": null,
+          "locationBasis": "用户确认赛里木湖；GPS无效，具体岸段不确定",
+          "role": "photo",
+          "provisional": true
         }
       ],
       "poster": {
@@ -464,5 +476,22 @@
       "caption": "舷窗之外，雪山铺展开来。"
     }
   },
-  "editorialSelection": true
+  "editorialSelection": true,
+  "arrival": {
+    "id": "arrival",
+    "title": "伊宁机场",
+    "center": [
+      81.330299,
+      43.955799
+    ],
+    "coordinateSource": "https://ourairports.com/airports/ZWYN/",
+    "coordinateBasis": "机场设施参考坐标，非照片GPS",
+    "road": {
+      "src": "/media/journey/arrival-road.webp",
+      "width": 1279,
+      "height": 1706,
+      "alt": "从车内望向即将抵达赛里木湖的道路",
+      "caption": "从伊宁机场出发，向赛里木湖驶去。"
+    }
+  }
 }

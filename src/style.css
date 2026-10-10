@@ -98,3 +98,14 @@
 .prologue-flight .photo img{max-height:72svh}
 .prologue-continue{display:block;width:fit-content;margin:34px auto 0;font-size:12px;letter-spacing:.15em;color:#687a62;padding:10px}
 @media(max-width:850px){.has-photo-cover .cover-title{margin:-15vh 0 0}.prologue{padding:75px 7% 60px}.prologue-preparation{grid-template-columns:1fr;gap:30px;margin-bottom:65px}.prologue-copy{max-width:32em}.prologue h2{font-size:30px;margin:15px 0 24px}.prologue-copy .prologue-caption{margin-top:20px!important}.prologue-flight-heading{display:block}.prologue-flight-heading>p:last-child{font-size:19px;line-height:1.6}.prologue-flight .photo img{max-height:none}}
+
+/* Arrival shares the journey map but is an introduction, not a poster chapter. */
+.arrival-stop{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:65svh}
+.arrival-stop h2{font:400 clamp(32px,4vw,52px) "Songti SC",SimSun,serif;letter-spacing:.12em;margin:20px 0 24px}
+.arrival-stop>p:not(.eyebrow){font-size:13px;line-height:2;color:#687263}
+.arrival-rule{width:50px;height:1px;background:#9ba68d;margin:28px 0 10px}
+.arrival-stop .arrival-destination{font-size:11px;letter-spacing:.15em}
+.arrival-road .photo img{max-height:78svh;object-fit:contain}
+.transport-icon{fill:#385d50;stroke:#f5f2e9;stroke-width:.65;display:none}
+.has-transport .marker-core{opacity:0}.has-transport .marker-halo{r:15;fill:#fffdf2;opacity:.92}
+@media(max-width:850px){.arrival-stop{min-height:45svh;padding:70px 9% 40px}.arrival-road .photo img{max-height:none}}
