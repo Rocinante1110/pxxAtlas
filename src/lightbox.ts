@@ -19,7 +19,9 @@ export function installLightbox(container: HTMLElement) {
     opener = target; readingY = scrollY;
     image.src = source.currentSrc || source.src;
     image.alt = source.alt;
-    caption.textContent = target.closest('.photo-section')?.querySelector('.photo-caption p')?.textContent ?? source.alt;
+    const section = target.closest('.photo-section');
+    caption.textContent = section ? section.querySelector('.photo-caption p')?.textContent ?? '' : source.alt;
+    caption.hidden = !caption.textContent;
     previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     dialog.showModal();

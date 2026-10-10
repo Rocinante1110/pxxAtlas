@@ -23,6 +23,10 @@ function photo(p: Pick<JourneyPhoto, 'src' | 'width' | 'height' | 'alt'>, eager 
   return `<figure class="photo ${p.height > p.width ? 'portrait' : 'landscape'}">${zoom ? `<button class="photo-zoom" type="button" aria-label="${escape(p.alt)} - 查看大图">` : ''}<img src="${escape(p.src)}" alt="${escape(p.alt)}" width="${p.width}" height="${p.height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">${zoom ? '<span class="zoom-hint" aria-hidden="true">放大 +</span></button>' : ''}<span class="media-fallback" hidden>这张照片暂时无法加载</span></figure>`;
 }
 
+function prose(paragraphs?: string[]) {
+  return paragraphs?.length ? `<div class="travel-prose">${paragraphs.map(text => `<p>${escape(text)}</p>`).join('')}</div>` : '';
+}
+
 async function start() {
   const response = await fetch('/data/journey.json');
   if (!response.ok) throw new Error('Journey unavailable');
@@ -36,8 +40,8 @@ async function start() {
   const openingParagraphs = (data.opening?.paragraphs ?? ['把沿途的风景，与同行的时光，留在这里。']).map(p => `<p>${escape(p)}</p>`).join('');
   const openingMarkup = data.prologue ? `
     <section id="opening" class="prologue" aria-labelledby="opening-title">
-      <div class="prologue-preparation"><div class="prologue-copy"><p class="eyebrow">序章 · 出发之前</p><h2 id="opening-title">${escape(data.opening?.heading ?? '从准备出发开始')}</h2>${openingParagraphs}<p class="prologue-caption">${escape(data.prologue.preparation.caption)}</p></div><div class="prologue-preparation-image">${photo(data.prologue.preparation)}</div></div>
-      <div class="prologue-flight"><div class="prologue-flight-heading"><p class="eyebrow">在空中</p><p>${escape(data.prologue.flight.caption)}</p></div>${photo(data.prologue.flight)}<a class="prologue-continue" href="#journey">走进沿途 ↓</a></div>
+      <div class="prologue-preparation"><div class="prologue-copy"><p class="eyebrow">序章 · 出发之前</p><h2 id="opening-title">${escape(data.opening?.heading ?? '从准备出发开始')}</h2>${openingParagraphs}${data.prologue.preparation.caption ? `<p class="prologue-caption">${escape(data.prologue.preparation.caption)}</p>` : ''}</div><div class="prologue-preparation-image">${photo(data.prologue.preparation)}</div></div>
+      <div class="prologue-flight"><div class="prologue-flight-heading"><p class="eyebrow">在空中</p><p>${escape(data.prologue.flight.caption)}</p></div>${photo(data.prologue.flight)}<a class="prologue-continue" href="#vista">走进沿途 ↓</a></div>
     </section>` : `<section id="opening" class="opening-note" aria-labelledby="opening-title"><p class="eyebrow">出发之前</p><h2 id="opening-title">${escape(data.opening?.heading ?? '一路向远方')}</h2>${openingParagraphs}<a href="#journey" aria-label="继续浏览旅程">↓</a></section>`;
   const offset = data.arrival ? 1 : 0;
   const navigationStages: Chapter[] = data.arrival ? [{ id: data.arrival.id, title: data.arrival.title, center: data.arrival.center, date: '6 月 13 日', subtitle: '', locationPrecision: 'chapter', photos: [] }, ...data.chapters] : data.chapters;
@@ -49,8 +53,9 @@ async function start() {
   if (!root) return;
   root.innerHTML = `
     <header class="site-header"><a class="wordmark" href="#top">${escape(data.title)}<span>旅行影像 / 2026</span></a><a href="#journey">沿途 <span>↓</span></a></header>
-    <main><section class="cover ${coverAsset ? 'has-cover' : ''} ${coverAsset?.kind === 'photo' ? 'has-photo-cover' : ''}" id="top" aria-labelledby="cover-title"><div class="cover-title"><p class="eyebrow">新疆 · 自驾旅行</p><h1 id="cover-title">${escape(data.title)}</h1><p class="cover-date">${escape(data.dates)}</p></div><div class="cover-image">${coverMarkup}</div><div class="cover-bottom"><span>一路所见</span><a href="#opening">开始浏览 ↓</a></div></section>
+    <main><section class="cover ${coverAsset ? 'has-cover' : ''} ${coverAsset?.kind === 'photo' ? 'has-photo-cover' : ''}" id="top" aria-labelledby="cover-title"><div class="cover-title"><p class="eyebrow">${escape(data.coverEyebrow ?? '新疆 · 自驾旅行')}</p><h1 id="cover-title">${escape(data.title)}</h1><p class="cover-date">${escape(data.dates)}</p></div><div class="cover-image">${coverMarkup}</div><div class="cover-bottom"><span>一路所见</span><a href="#opening">开始浏览 ↓</a></div></section>
     ${openingMarkup}
+    <section class="vista-interlude" id="vista" aria-labelledby="vista-title"><div class="vista-message"><span class="ground-message" aria-hidden="true"></span><p class="eyebrow">留给后来者的讯息</p><h2 id="vista-title">前有绝景</h2><a href="#journey">向前走 <span aria-hidden="true">↓</span></a></div></section>
     <section class="journey" id="journey" aria-label="旅行照片与联动地图"><div class="story-column">${arrivalMarkup}${data.chapters.map((c, ci) => `
       <section class="chapter reading-stage" id="${escape(c.id)}" aria-labelledby="title-${escape(c.id)}" data-chapter="${ci}">
         ${c.kind !== 'scenic' ? `<article class="photo-section chapter-opening ${c.poster ? 'has-chapter-poster' : ''}" data-chapter-index="${ci + offset}" data-map-index="${photoMapStage(navigationStages, ci + offset)}">
@@ -59,12 +64,14 @@ async function start() {
         </article>` : ''}
         ${c.photos.map((p, pi) => `<article class="photo-section ${p.presentation ? `photo-${p.presentation}` : ''} ${c.kind === 'scenic' ? 'scenic-stop' : ''}" data-chapter-index="${ci + offset}" data-photo-index="${pi}" data-map-index="${photoMapStage(navigationStages, ci + offset, pi)}" id="photo-${escape(p.id)}">
           ${c.kind === 'scenic' && pi === 0 ? `<div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)} · 沿途</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>` : ''}
+          ${prose(p.beforeText)}
           <div class="photo-layout">${photo(p)}</div>
-          <div class="photo-caption"><p>${escape(p.caption)}</p></div>
+          ${p.caption ? `<div class="photo-caption"><p>${escape(p.caption)}</p></div>` : ''}
+          ${prose(p.afterText)}
         </article>`).join('')}
       </section>`).join('')}</div>
       <aside class="map-side" aria-label="随阅读联动的行程地图"><div class="map-heading"><div><p class="eyebrow">沿途地点</p><h2 class="map-title"></h2></div><span class="north">↑<small>北</small></span></div><div class="map-canvas"><svg class="story-map" role="img" aria-label="旅行地点连线示意，非实际行车轨迹"></svg><p class="map-fallback" role="status" hidden></p></div><p class="map-disclaimer">地点与连线为行程示意</p><nav class="chapter-nav" aria-label="跳转章节">${navigationStages.map(c => `<a href="#${escape(c.id)}" title="${escape(c.title)}">${escape(c.title)}</a>`).join('')}</nav><div class="map-footer"><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a></span><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noreferrer">地形 Mapzen · USGS · NOAA</a></div><div class="reading-track"><span></span></div></aside>
-    </section><footer class="ending"><p class="eyebrow">${escape(data.dates)}</p><h2>${escape(data.title)}</h2><p>照片留住的，是这一路。</p><a href="#top">回到封面 ↑</a></footer></main>`;
+    </section><footer class="ending"><p class="eyebrow">${escape(data.dates)}</p><h2>${escape(data.ending?.title ?? data.title)}</h2>${data.ending?.caption ? `<p>${escape(data.ending.caption)}</p>` : ''}<a href="#top">回到封面 ↑</a></footer></main>`;
 
   installLightbox(root);
   const get = <T extends Element>(selector: string): T => {

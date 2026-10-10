@@ -3,6 +3,8 @@ export interface JourneyPhoto {
   id: string; src: string; width: number; height: number; alt: string; caption: string;
   gps: Coordinate | null; locationBasis: string; role: 'opening' | 'photo';
   presentation?: 'feature' | 'compact' | 'finale';
+  beforeText?: string[];
+  afterText?: string[];
 }
 export interface Chapter {
   id: string; title: string; date: string; subtitle: string; center: Coordinate;
@@ -13,6 +15,8 @@ export interface Chapter {
 }
 export interface Journey {
   title: string; dates: string; coverPoster?: string;
+  coverEyebrow?: string;
+  ending?: { title: string; caption: string };
   cover?: { src: string; width: number; height: number; alt: string; kind: 'photo' | 'poster' };
   coverPosterWidth?: number; coverPosterHeight?: number; coverPosterAlt?: string;
   opening?: { heading: string; paragraphs: string[]; provisional?: boolean };
