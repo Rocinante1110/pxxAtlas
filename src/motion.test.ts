@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { followProgress, routePoint, cameraZoom, containedImageBounds } from './motion';
+import { followProgress, routePoint, cameraZoom, containedImageBounds, crossingWeight } from './motion';
 import type { Coordinate } from './journey';
 
 describe('photo connector anchor', () => {
@@ -10,6 +10,16 @@ describe('photo connector anchor', () => {
 });
 
 describe('map following', () => {
+  it('widens the Duku view continuously and releases it by Kuqa without affecting other stages', () => {
+    expect(crossingWeight(5 / 8, 9, 6)).toBe(0);
+    expect(crossingWeight(6 / 8, 9, 6)).toBe(1);
+    expect(crossingWeight(6.5 / 8, 9, 6)).toBeLessThan(1);
+    expect(crossingWeight(7 / 8, 9, 6)).toBe(0);
+    expect(crossingWeight(.5, 9, -1)).toBe(0);
+    for (const phase of [5.5, 6, 6.18, 7]) {
+      expect(crossingWeight((phase - 1e-7) / 8, 9, 6)).toBeCloseTo(crossingWeight((phase + 1e-7) / 8, 9, 6), 6);
+    }
+  });
   it('zooms out between stops and approaches each stop continuously', () => {
     expect(cameraZoom(0, 7)).toBeCloseTo(2.15);
     expect(cameraZoom(.5 / 6, 7)).toBeCloseTo(1.55);

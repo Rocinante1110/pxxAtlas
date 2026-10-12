@@ -1,5 +1,10 @@
+import { requiredElement } from './dom';
+import 'lxgw-wenkai-webfont/lxgwwenkai-bold.css';
 import './style.css';
 import { installLightbox } from './lightbox';
+import { installEntrances } from './entrance';
+import { photoMemory } from './map-memories';
+import { installRouteOverview } from './route-overview';
 import { StoryMap } from './map';
 import { followProgress } from './motion';
 import { readingPosition, stageProgress, canonicalChapterId, mapReadingStages, photoMapStage, mapStageBounds } from './journey';
@@ -74,16 +79,26 @@ async function start() {
     </section><footer class="ending"><p class="eyebrow">${escape(data.dates)}</p><h2>${escape(data.ending?.title ?? data.title)}</h2>${data.ending?.caption ? `<p>${escape(data.ending.caption)}</p>` : ''}<a href="#top">回到封面 ↑</a></footer></main>`;
 
   installLightbox(root);
+  const routeButton = document.createElement('button');
+  routeButton.type = 'button'; routeButton.className = 'route-overview-trigger';
+  routeButton.textContent = '回看完整路线 ↗';
+  routeButton.setAttribute('aria-haspopup', 'dialog');
+  requiredElement(root, '.ending>a').before(routeButton);
+  installRouteOverview(routeButton, mapStages, navigationStages, data.dates);
   const get = <T extends Element>(selector: string): T => {
     const node = document.querySelector<T>(selector);
     if (!node) throw new Error(`Missing ${selector}`);
     return node;
   };
   const sections = [...document.querySelectorAll<HTMLElement>('.photo-section')];
-  const chapters = [...document.querySelectorAll<HTMLElement>('.reading-stage')];
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.chapter-nav a')];
-  const map = new StoryMap(get<SVGSVGElement>('.story-map'), get<HTMLElement>('.map-fallback'), mapStages);
+  const destinations = Object.fromEntries(navigationStages.flatMap(chapter => chapter.mapStops?.map(stop => [stop.id, `photo-${stop.fromPhotoId}`]) ?? [[chapter.id, chapter.id]]));
+  const mapSvg = get<SVGSVGElement>('.story-map');
+  mapSvg.setAttribute('role', 'group');
+  mapSvg.setAttribute('aria-label', '旅行地点连线示意，点击地点跳转章节，非实际行车轨迹');
+  const map = new StoryMap(mapSvg, get<HTMLElement>('.map-fallback'), mapStages, false, destinations);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  installEntrances(root, motion);
   let sectionBounds: ReadingBounds[] = []; let chapterBounds: ReadingBounds[] = []; let frame = 0; let last = -1;
   let displayedProgress: number | null = null; let previousTime = 0; let lastTitle = '';
   const measure = () => {
@@ -115,8 +130,12 @@ async function start() {
     previousTime = time;
     map.update(displayedProgress, mi, motion.matches);
     const arriving = !!data.arrival && ci === 0;
-    const stageRect = chapters[0].getBoundingClientRect();
-    map.transport(arriving ? (node.classList.contains('arrival-road') ? 'car' : 'plane') : null, arriving && stageRect.top < innerHeight * .8 && stageRect.bottom > 0, motion.matches);
+    const stageRect = node.getBoundingClientRect();
+    const visible = stageRect.top < innerHeight * .8 && stageRect.bottom > 0;
+    const photoIndex = node.dataset.photoIndex;
+    const currentPhoto = photoIndex === undefined ? undefined : navigationStages[ci].photos[Number(photoIndex)];
+    map.memory(photoMemory(navigationStages[ci], currentPhoto), visible, motion.matches);
+    map.transport(arriving ? (node.classList.contains('arrival-road') ? 'car' : 'plane') : c.id === 'duku' && visible ? 'car' : null, visible, motion.matches);
     map.connect(arriving ? null : node.querySelector<HTMLImageElement>('.photo-layout img'), mi);
     if (displayedProgress !== progress) frame = requestAnimationFrame(render);
     else previousTime = 0;

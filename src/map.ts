@@ -2,7 +2,9 @@ import { geoArea, geoMercator, geoPath } from 'd3-geo';
 import type { FeatureCollection, Geometry, Polygon } from 'geojson';
 import type { Chapter, Coordinate } from './journey';
 import { bounded } from './journey';
-import { routePoint, cameraZoom, containedImageBounds } from './motion';
+import { routePoint, cameraZoom, containedImageBounds, crossingWeight } from './motion';
+import { MapMemories } from './map-memories';
+import type { MapMemory } from './map-memories';
 
 const NS = 'http://www.w3.org/2000/svg';
 function element<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string> = {}) {
@@ -31,6 +33,7 @@ export class StoryMap {
   private plane = element('g', { class: 'transport-icon plane-icon' });
   private car = element('g', { class: 'transport-icon car-icon' });
   private arrivalPlayed = false;
+  private memories = new MapMemories();
   private connector = element('path', { class: 'photo-connector' });
   private connectedPhoto: HTMLImageElement | null = null;
   private tx = 0; private ty = 0; private scale = 1;
@@ -38,7 +41,7 @@ export class StoryMap {
   private labels: SVGTextElement[] = [];
   private width = 1; private height = 1;
   private state: { progress: number; chapter: number; reduced: boolean } = { progress: 0, chapter: 0, reduced: false };
-  constructor(private svg: SVGSVGElement, private fallback: HTMLElement, private chapters: Chapter[]) {
+  constructor(private svg: SVGSVGElement, private fallback: HTMLElement, private chapters: Chapter[], private overview = false, private destinations: Record<string, string> = {}) {
     this.plane.append(element('path', { d: 'M0 -10 L2 -2 L9 3 L9 5 L2 2 L2 7 L5 9 L5 10 L0 9 L-5 10 L-5 9 L-2 7 L-2 2 L-9 5 L-9 3 L-2 -2 Z' }));
     this.car.append(element('path', { d: 'M-7 -4 L-5 -9 L5 -9 L7 -4 L8 -2 L8 7 L5 7 L5 5 L-5 5 L-5 7 L-8 7 L-8 -2 Z M-4 -6 L4 -6 L5 -2 L-5 -2 Z', 'fill-rule': 'evenodd' }));
     this.marker.append(this.plane, this.car);
@@ -47,10 +50,10 @@ export class StoryMap {
 
   async load() {
     try {
-      const responses = await Promise.all(['/data/journey-map.geojson', '/data/regional-water.geojson', '/data/terrain.json'].map(url => fetch(url)));
+      const responses = await Promise.all(['/data/journey-map.geojson', '/data/regional-water.geojson', '/data/terrain.json', '/data/tekes-water.geojson'].map(url => fetch(url)));
       if (responses.some(response => !response.ok)) throw new Error('Map unavailable');
-      const [shoreline, regional, terrain] = await Promise.all(responses.map(response => response.json()));
-      const data = { type: 'FeatureCollection', features: [...shoreline.features, ...regional.features] } as FeatureCollection;
+      const [shoreline, regional, terrain, tekes] = await Promise.all(responses.map(response => response.json()));
+      const data = { type: 'FeatureCollection', features: [...shoreline.features, ...regional.features, ...tekes.features] } as FeatureCollection;
       // The OSM relation's largest closed member is the actual lake outline.
       const lakeRing = shoreline.features.filter((f: { geometry: Geometry }) => f.geometry.type === 'LineString')
         .sort((a: { geometry: { coordinates: Coordinate[] } }, b: { geometry: { coordinates: Coordinate[] } }) => b.geometry.coordinates.length - a.geometry.coordinates.length)[0];
@@ -73,9 +76,9 @@ export class StoryMap {
     const w = this.width; const h = this.height;
     this.svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     const coordinates = this.chapters.map(c => c.center);
-    this.projection.fitExtent([[w * .27, h * .17], [w * .73, h * .83]], { type: 'MultiPoint', coordinates });
+    this.projection.fitExtent(this.overview ? [[w * .14, h * .18], [w * .79, h * .82]] : [[w * .27, h * .17], [w * .73, h * .83]], { type: 'MultiPoint', coordinates });
     const path = geoPath(this.projection);
-    this.camera.replaceChildren(); this.svg.replaceChildren(this.camera, this.connector); this.labels = [];
+    this.camera.replaceChildren(); this.svg.replaceChildren(this.camera, this.connector, this.memories.node); this.labels = [];
     if (this.terrain) {
       const [west, south, east, north] = this.terrain.bounds;
       const [left, top] = this.projection([west, north]) ?? [0, 0];
@@ -107,9 +110,11 @@ export class StoryMap {
     this.camera.append(element('path', { d: routePath, class: 'route-base' }), this.active);
     for (const [i, c] of this.chapters.entries()) {
       const [x, y] = this.projection(c.center) ?? [0, 0];
-      this.camera.append(element('circle', { cx: String(x), cy: String(y), r: '3', class: 'route-node' }));
+      const group = !this.overview ? element('a', { href: `#${this.destinations[c.id] ?? c.id}`, class: 'map-stop-link', 'aria-label': `跳转到${c.title}`, tabindex: '0' }) : element('g');
+      if (!this.overview) group.append(element('circle', { cx: String(x), cy: String(y), r: '16', class: 'map-stop-hit' }));
+      group.append(element('circle', { cx: String(x), cy: String(y), r: '3', class: 'route-node' }));
       const label = element('text', { x: String(x + 8), y: String(y + (i % 2 ? 16 : -9)), class: 'node-label' });
-      label.textContent = c.title; this.camera.append(label); this.labels.push(label);
+      label.textContent = this.overview ? String(i + 1).padStart(2, '0') : c.title; group.append(label); this.camera.append(group); this.labels.push(label);
     }
     this.marker.append(this.plane, this.car);
     this.camera.append(this.marker);
@@ -119,6 +124,14 @@ export class StoryMap {
   update(progress: number, chapter: number, reduced: boolean) {
     this.state = { progress, chapter, reduced };
     if (!this.route.length) return;
+    if (this.overview) {
+      this.camera.removeAttribute('transform');
+      this.active.setAttribute('d', this.route.map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`).join(''));
+      this.marker.style.display = 'none';
+      this.connector.style.display = 'none';
+      this.labels.forEach(label => label.classList.remove('current'));
+      return;
+    }
     const fraction = reduced ? chapter / Math.max(1, this.chapters.length - 1) : bounded(progress);
     const position = fraction * (this.route.length - 1);
     const i = Math.min(Math.floor(position), this.route.length - 2); const t = position - i;
@@ -127,9 +140,17 @@ export class StoryMap {
     // Draw geometry ending at the marker; SVG dash distances vary under non-scaling strokes.
     this.active.setAttribute('d', this.route.slice(0, i + 1).map(([px, py], index) => `${index ? 'L' : 'M'}${px},${py}`).join('') + `L${x},${y}`);
     this.marker.setAttribute('transform', `translate(${x} ${y})`);
-    const scale = reduced ? 1.75 : cameraZoom(progress, this.chapters.length);
+    const crossing = this.chapters.findIndex(c => c.id === 'duku');
+    const weight = reduced ? 0 : crossingWeight(progress, this.chapters.length, crossing);
+    const baseScale = reduced ? 1.75 : cameraZoom(progress, this.chapters.length);
+    const scale = baseScale + (1.25 - baseScale) * weight;
+    const south = this.chapters[crossing + 1];
+    const north = this.chapters[crossing];
+    const center = north && south ? this.projection([(north.center[0] + south.center[0]) / 2, (north.center[1] + south.center[1]) / 2]) : null;
+    const cameraX = x + ((center?.[0] ?? x) - x) * weight;
+    const cameraY = y + ((center?.[1] ?? y) - y) * weight;
     const desktop = this.width > 850 && this.height > 550;
-    this.scale = scale; this.tx = this.width * (desktop ? .76 : .5) - x * scale; this.ty = this.height * .46 - y * scale;
+    this.scale = scale; this.tx = this.width * (desktop ? .76 : .5) - cameraX * scale; this.ty = this.height * .46 - cameraY * scale;
     this.camera.setAttribute('transform', `translate(${this.tx} ${this.ty}) scale(${scale})`);
     this.labels.forEach((label, index) => {
       label.classList.toggle('current', index === chapter);
@@ -137,7 +158,12 @@ export class StoryMap {
     });
   }
 
-  /** Only the arrival stage uses transport symbols; animation begins when visible. */
+  memory(memory: MapMemory | null, visible: boolean, reduced: boolean) {
+    const point = memory ? this.projection(memory.coordinate) : null;
+    this.memories.update(memory, point ? [point[0] * this.scale + this.tx, point[1] * this.scale + this.ty] : null, visible && !this.overview, reduced);
+  }
+
+  /** Transport follows the existing schematic route, never a claimed road track. */
   transport(kind: 'plane' | 'car' | null, visible: boolean, reduced: boolean) {
     this.plane.style.display = kind === 'plane' ? 'inline' : 'none';
     this.car.style.display = kind === 'car' ? 'inline' : 'none';

@@ -137,8 +137,13 @@
  .photo-compact .photo.portrait img{max-height:none}
  .zoom-hint{opacity:1}
 }
-.travel-prose{font-family:KaiTi,"楷体",STKaiti,"Kaiti SC",serif;font-size:22px;line-height:2.05;color:#394335;max-width:30em;margin:44px auto;width:100%;text-align:left;overflow-wrap:anywhere}
+.travel-prose{font-weight:700;font-family:"LXGW WenKai",KaiTi,"楷体",STKaiti,"Kaiti SC",serif;font-size:22px;line-height:2.05;color:#394335;max-width:30em;margin:44px auto;width:100%;text-align:left;overflow-wrap:anywhere}
 .travel-prose p{margin:0 0 1.2em}.travel-prose p:last-child{margin-bottom:0}.travel-prose:first-child{margin-top:0}
+/* Let the final sentence and group portrait close the journey at a quieter pace. */
+.photo-finale{padding-top:clamp(110px,16svh,180px);padding-bottom:clamp(140px,22svh,240px);border-bottom:0}
+.photo-finale .travel-prose{margin:0 auto clamp(64px,9svh,100px);text-align:center;text-wrap:balance}
+.photo-finale .photo-caption{justify-content:center;text-align:center;margin-top:32px}
+@media(max-width:850px){.photo-finale{padding-top:80px;padding-bottom:110px}.photo-finale .travel-prose{margin-bottom:48px}.photo-finale .photo-caption{margin-top:24px}}
 .has-cover .cover-title h1{font-size:clamp(48px,7vw,108px);line-height:1.4;max-width:12em;margin-inline:auto;text-wrap:balance}
 .vista-interlude{min-height:78svh;display:grid;place-items:center;text-align:center;position:relative;isolation:isolate;overflow:hidden;background:#141c19;color:#eadab1;padding:100px 24px}
 .vista-interlude::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,#101712a6,#0c171acf 65%,#0b110fee),url('/media/journey/cover-valley-photo.webp') center 60%/cover}
@@ -149,6 +154,7 @@
 .ground-message{display:block;width:130px;height:24px;margin:0 auto 42px;transform:perspective(150px) rotateX(55deg) rotate(-8deg);background:repeating-linear-gradient(100deg,transparent 0 7px,#e4c790 8px 10px,transparent 11px 15px);filter:drop-shadow(0 0 9px #edc878);opacity:.75;border-block:1px solid #d8bb82}
 @media(max-width:850px){.travel-prose{font-size:20px;line-height:1.95;margin:32px auto}.wordmark{font-size:18px;letter-spacing:.03em}.wordmark span{display:none}.vista-interlude{min-height:65svh}.has-cover .cover-title h1{font-size:clamp(40px,9vw,70px)}}
 html{scrollbar-gutter:stable}
+.vista-message h2{font-family:"LXGW WenKai",KaiTi,"楷体",serif;font-weight:700}
 .photo-lightbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:70px 5vw 28px;background:#111910f5;color:#fffdf4;overscroll-behavior:contain}
 .photo-lightbox::backdrop{background:#111910ed}
 .photo-lightbox[open]{display:flex;align-items:center;justify-content:center}
@@ -157,3 +163,47 @@ html{scrollbar-gutter:stable}
 .photo-lightbox figcaption{max-width:55em;margin-top:18px;text-align:center;font-size:13px;line-height:1.7}
 .lightbox-close{position:absolute;right:24px;top:18px;min-height:44px;padding:10px 17px;border:1px solid #ffffff55;border-radius:3px;background:#ffffff12;color:inherit;cursor:pointer}
 @media(max-width:850px){.photo-lightbox{padding:72px 3vw 24px}.photo-lightbox img{max-width:94vw}.photo-lightbox figcaption{font-size:12px}.lightbox-close{right:12px;top:12px}}
+
+/* Fixed controls leave both the full photograph and its caption unobstructed. */
+.photo-lightbox{padding-bottom:96px}
+.photo-lightbox img{max-height:calc(100svh - 240px)}
+.lightbox-controls{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:24px;width:min(460px,94%)}
+.lightbox-controls button{min-height:44px;padding:10px 16px;border:1px solid #ffffff55;background:#ffffff12;color:inherit;border-radius:3px;cursor:pointer;white-space:nowrap}
+.lightbox-controls button:disabled{opacity:.3;cursor:default}
+.lightbox-count{font-size:12px;min-width:65px;text-align:center;font-variant-numeric:tabular-nums}
+.lightbox-error{padding:50px 20px;text-align:center;line-height:1.8}
+.ending .route-overview-trigger{display:block;margin:38px auto 0;padding:15px 28px;border:1px solid #8a997b;background:transparent;color:var(--ink);font-size:14px;letter-spacing:.08em;cursor:pointer;border-radius:2px}
+.ending .route-overview-trigger:hover{background:#e8eadd}
+.route-overview{width:min(1180px,94vw);max-width:none;max-height:92svh;overflow:auto;border:1px solid #c9cebb;padding:32px;background:var(--paper);color:var(--ink);overscroll-behavior:contain}
+.route-overview::backdrop{background:#142117bb;backdrop-filter:blur(5px)}
+.route-overview>header{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.route-overview h2{font:400 30px "Songti SC",SimSun,serif;margin:8px 0 20px;letter-spacing:.06em}
+.route-close{min-height:44px;padding:10px 16px;border:1px solid #a5ae98;background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
+.overview-layout{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:24px;align-items:center}
+.overview-map{position:relative;height:clamp(320px,58svh,650px);overflow:hidden;background:#edf0e7;border:1px solid var(--line)}
+.overview-map svg{width:100%;height:100%;display:block}
+.overview-map .node-label{font-size:11px}
+.overview-map .region-label{opacity:.6}
+.overview-fallback{position:absolute;bottom:12px;left:12px;right:12px;padding:10px;background:#f5f2e9e8;font-size:12px}
+.overview-layout nav>p{font-size:12px;color:var(--muted);margin:0 0 14px}
+.overview-layout ol{margin:0;padding-left:25px;color:#7a876d;list-style-type:decimal-leading-zero}
+.map-memory{pointer-events:none;transition:opacity .3s ease}
+.memory-paper{fill:#f5f2e9;fill-opacity:.88;stroke:#83937b;stroke-opacity:.22;stroke-width:1}
+.memory-drawing{fill:none;stroke:#65796a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rainbow-outer{opacity:.45}.rainbow-inner path,.rainbow-outer path{stroke-width:2.6}
+.memory-label{font:13px "Microsoft YaHei",sans-serif;fill:#415a47;letter-spacing:1px}
+.memory-basis{font:9px "Microsoft YaHei",sans-serif;fill:#71816e}
+.memory-wrench{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:reduce){.map-memory{transition:none}}
+.map-stop-link{pointer-events:auto;cursor:pointer;outline:none}
+.map-stop-hit{fill:transparent;stroke:transparent;stroke-width:1;pointer-events:all}
+.map-stop-link:hover .route-node,.map-stop-link:focus-visible .route-node{fill:#456d50;stroke:#fff}
+.map-stop-link:hover .node-label,.map-stop-link:focus-visible .node-label{fill:#25472f;font-weight:700}
+.map-stop-link:focus-visible .map-stop-hit{stroke:#456d50;stroke-dasharray:2 2}
+.marker-halo,.marker-core,.transport-icon{pointer-events:none}
+.overview-layout li::marker{font-size:11px}
+.overview-layout li button{min-height:44px;border:0;background:transparent;color:var(--ink);padding:10px 6px;cursor:pointer;text-align:left}
+.overview-layout li button:hover{text-decoration:underline;text-underline-offset:5px}
+.route-overview footer{display:flex;justify-content:space-between;gap:12px;margin-top:18px;font-size:10px;line-height:1.8;color:var(--muted)}
+.route-overview footer p{margin:0}
+@media(max-width:650px){.lightbox-controls{gap:10px}.lightbox-controls button{padding-inline:12px}.route-overview{padding:20px 14px;width:96vw}.route-overview h2{font-size:24px}.route-close{font-size:12px;padding:8px}.overview-layout{display:block}.overview-map{height:42svh;min-height:260px}.overview-layout nav{margin-top:20px}.overview-layout ol{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.route-overview footer{display:block}.route-overview footer p+p{margin-top:8px}}

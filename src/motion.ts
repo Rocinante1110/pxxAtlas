@@ -13,6 +13,14 @@ export function cameraZoom(progress: number, count: number) {
   return 1.55 + .6 * Math.cos(Math.PI * (phase % 1)) ** 2;
 }
 
+/** Hold a wider Tian Shan view, then release it smoothly as Kuqa approaches. */
+export function crossingWeight(progress: number, count: number, crossing: number) {
+  if (crossing < 1 || crossing >= count - 1) return 0;
+  const phase = bounded(progress) * (count - 1) - crossing;
+  const smooth = (t: number) => { const x = bounded(t); return x * x * (3 - 2 * x); };
+  return phase < 0 ? smooth((phase + .5) / .5) : 1 - smooth((phase - .18) / .82);
+}
+
 /** Painted bounds for centered object-fit: contain, excluding letterbox gutters. */
 export function containedImageBounds(box: { left: number; top: number; width: number; height: number }, naturalWidth: number, naturalHeight: number) {
   if (naturalWidth <= 0 || naturalHeight <= 0) return { ...box, right: box.left + box.width, bottom: box.top + box.height };
