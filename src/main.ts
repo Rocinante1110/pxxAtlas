@@ -25,7 +25,10 @@ function savedReadingY(): number | null {
 }
 const escape = (text: string) => text.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] ?? c));
 function photo(p: Pick<JourneyPhoto, 'src' | 'width' | 'height' | 'alt'>, eager = false, zoom = true) {
-  return `<figure class="photo ${p.height > p.width ? 'portrait' : 'landscape'}">${zoom ? `<button class="photo-zoom" type="button" aria-label="${escape(p.alt)} - 查看大图">` : ''}<img src="${escape(p.src)}" alt="${escape(p.alt)}" width="${p.width}" height="${p.height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">${zoom ? '<span class="zoom-hint" aria-hidden="true">放大 +</span></button>' : ''}<span class="media-fallback" hidden>这张照片暂时无法加载</span></figure>`;
+  const preload = eager ? document.querySelector<HTMLLinkElement>('#cover-preload') : null;
+  const responsive = preload && preload.getAttribute('href') === p.src
+    ? ` srcset="${escape(preload.imageSrcset)}" sizes="${escape(preload.imageSizes)}" fetchpriority="high"` : '';
+  return `<figure class="photo ${p.height > p.width ? 'portrait' : 'landscape'}">${zoom ? `<button class="photo-zoom" type="button" aria-label="${escape(p.alt)} - 查看大图">` : ''}<img${responsive} src="${escape(p.src)}" alt="${escape(p.alt)}" width="${p.width}" height="${p.height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">${zoom ? '<span class="zoom-hint" aria-hidden="true">放大 +</span></button>' : ''}<span class="media-fallback" hidden>这张照片暂时无法加载</span></figure>`;
 }
 
 function prose(paragraphs?: string[]) {

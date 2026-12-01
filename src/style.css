@@ -146,7 +146,7 @@
 @media(max-width:850px){.photo-finale{padding-top:80px;padding-bottom:110px}.photo-finale .travel-prose{margin-bottom:48px}.photo-finale .photo-caption{margin-top:24px}}
 .has-cover .cover-title h1{font-size:clamp(48px,7vw,108px);line-height:1.4;max-width:12em;margin-inline:auto;text-wrap:balance}
 .vista-interlude{min-height:78svh;display:grid;place-items:center;text-align:center;position:relative;isolation:isolate;overflow:hidden;background:#141c19;color:#eadab1;padding:100px 24px}
-.vista-interlude::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,#101712a6,#0c171acf 65%,#0b110fee),url('/media/journey/cover-valley-photo.webp') center 60%/cover}
+.vista-interlude::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,#101712a6,#0c171acf 65%,#0b110fee),url('/media/journey/cover-valley-photo-800.webp') center 60%/cover}
 .vista-interlude::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 70%,#be9b5826,transparent 48%)}
 .vista-message{width:min(700px,100%)}.vista-message .eyebrow{color:#b0a78e;font-size:11px;letter-spacing:.35em}
 .vista-message h2{font:400 clamp(42px,6vw,76px)/1.7 KaiTi,"楷体",STKaiti,serif;letter-spacing:.28em;text-indent:.28em;margin:20px 0 44px;text-shadow:0 0 30px #dcae6060}
