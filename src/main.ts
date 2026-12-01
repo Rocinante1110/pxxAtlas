@@ -1,3 +1,4 @@
+import { assetUrl } from './asset-url';
 import { requiredElement } from './dom';
 import 'lxgw-wenkai-webfont/lxgwwenkai-bold.css';
 import './style.css';
@@ -26,9 +27,9 @@ function savedReadingY(): number | null {
 const escape = (text: string) => text.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] ?? c));
 function photo(p: Pick<JourneyPhoto, 'src' | 'width' | 'height' | 'alt'>, eager = false, zoom = true) {
   const preload = eager ? document.querySelector<HTMLLinkElement>('#cover-preload') : null;
-  const responsive = preload && preload.getAttribute('href') === p.src
+  const responsive = preload && preload.getAttribute('href') === assetUrl(p.src)
     ? ` srcset="${escape(preload.imageSrcset)}" sizes="${escape(preload.imageSizes)}" fetchpriority="high"` : '';
-  return `<figure class="photo ${p.height > p.width ? 'portrait' : 'landscape'}">${zoom ? `<button class="photo-zoom" type="button" aria-label="${escape(p.alt)} - 查看大图">` : ''}<img${responsive} src="${escape(p.src)}" alt="${escape(p.alt)}" width="${p.width}" height="${p.height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">${zoom ? '<span class="zoom-hint" aria-hidden="true">放大 +</span></button>' : ''}<span class="media-fallback" hidden>这张照片暂时无法加载</span></figure>`;
+  return `<figure class="photo ${p.height > p.width ? 'portrait' : 'landscape'}">${zoom ? `<button class="photo-zoom" type="button" aria-label="${escape(p.alt)} - 查看大图">` : ''}<img${responsive} src="${escape(assetUrl(p.src))}" alt="${escape(p.alt)}" width="${p.width}" height="${p.height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">${zoom ? '<span class="zoom-hint" aria-hidden="true">放大 +</span></button>' : ''}<span class="media-fallback" hidden>这张照片暂时无法加载</span></figure>`;
 }
 
 function prose(paragraphs?: string[]) {
@@ -36,7 +37,7 @@ function prose(paragraphs?: string[]) {
 }
 
 async function start() {
-  const response = await fetch('/data/journey.json');
+  const response = await fetch(assetUrl('/data/journey.json'));
   if (!response.ok) throw new Error('Journey unavailable');
   const data = await response.json() as Journey;
   if (!data.chapters?.length || data.chapters.some(c => !Array.isArray(c.photos) || (!c.photos.length && !c.poster))) throw new Error('Empty journey');
@@ -68,7 +69,7 @@ async function start() {
       <section class="chapter reading-stage" id="${escape(c.id)}" aria-labelledby="title-${escape(c.id)}" data-chapter="${ci}">
         ${c.kind !== 'scenic' ? `<article class="photo-section chapter-opening ${c.poster ? 'has-chapter-poster' : ''}" data-chapter-index="${ci + offset}" data-map-index="${photoMapStage(navigationStages, ci + offset)}">
           <div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)}</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>
-          ${c.poster ? `<figure class="photo chapter-poster"><img src="${escape(c.poster.src)}" alt="${escape(c.poster.alt)}" width="${c.poster.width}" height="${c.poster.height}" loading="lazy" decoding="async"><span class="media-fallback" hidden>海报暂时无法加载</span></figure>` : ''}
+          ${c.poster ? `<figure class="photo chapter-poster"><img src="${escape(assetUrl(c.poster.src))}" alt="${escape(c.poster.alt)}" width="${c.poster.width}" height="${c.poster.height}" loading="lazy" decoding="async"><span class="media-fallback" hidden>海报暂时无法加载</span></figure>` : ''}
         </article>` : ''}
         ${c.photos.map((p, pi) => `<article class="photo-section ${p.presentation ? `photo-${p.presentation}` : ''} ${c.kind === 'scenic' ? 'scenic-stop' : ''}" data-chapter-index="${ci + offset}" data-photo-index="${pi}" data-map-index="${photoMapStage(navigationStages, ci + offset, pi)}" id="photo-${escape(p.id)}">
           ${c.kind === 'scenic' && pi === 0 ? `<div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)} · 沿途</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>` : ''}

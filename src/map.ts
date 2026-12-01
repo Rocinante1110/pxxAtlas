@@ -1,3 +1,4 @@
+import { assetUrl } from './asset-url';
 import { geoArea, geoMercator, geoPath } from 'd3-geo';
 import type { FeatureCollection, Geometry, Polygon } from 'geojson';
 import type { Chapter, Coordinate } from './journey';
@@ -50,7 +51,7 @@ export class StoryMap {
 
   async load() {
     try {
-      const responses = await Promise.all(['/data/journey-map.geojson', '/data/regional-water.geojson', '/data/terrain.json', '/data/tekes-water.geojson'].map(url => fetch(url)));
+      const responses = await Promise.all(['/data/journey-map.geojson', '/data/regional-water.geojson', '/data/terrain.json', '/data/tekes-water.geojson'].map(url => fetch(assetUrl(url))));
       if (responses.some(response => !response.ok)) throw new Error('Map unavailable');
       const [shoreline, regional, terrain, tekes] = await Promise.all(responses.map(response => response.json()));
       const data = { type: 'FeatureCollection', features: [...shoreline.features, ...regional.features, ...tekes.features] } as FeatureCollection;
@@ -83,7 +84,7 @@ export class StoryMap {
       const [west, south, east, north] = this.terrain.bounds;
       const [left, top] = this.projection([west, north]) ?? [0, 0];
       const [right, bottom] = this.projection([east, south]) ?? [0, 0];
-      const relief = element('image', { href: this.terrain.image, x: String(left), y: String(top), width: String(right-left), height: String(bottom-top), preserveAspectRatio: 'none', class: 'map-relief' });
+      const relief = element('image', { href: assetUrl(this.terrain.image), x: String(left), y: String(top), width: String(right-left), height: String(bottom-top), preserveAspectRatio: 'none', class: 'map-relief' });
       relief.addEventListener('error', () => { this.fallback.hidden = false; this.fallback.textContent = '地形暂不可用 · 地点与水系仍可浏览'; });
       this.camera.append(relief);
     }
