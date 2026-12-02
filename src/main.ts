@@ -80,7 +80,7 @@ async function start() {
         </article>`).join('')}
       </section>`).join('')}</div>
       <aside class="map-side" aria-label="随阅读联动的行程地图"><div class="map-heading"><div><p class="eyebrow">沿途地点</p><h2 class="map-title"></h2></div><span class="north">↑<small>北</small></span></div><div class="map-canvas"><svg class="story-map" role="img" aria-label="旅行地点连线示意，非实际行车轨迹"></svg><p class="map-fallback" role="status" hidden></p></div><p class="map-disclaimer">地点与连线为行程示意</p><nav class="chapter-nav" aria-label="跳转章节">${navigationStages.map(c => `<a href="#${escape(c.id)}" title="${escape(c.title)}">${escape(c.title)}</a>`).join('')}</nav><div class="map-footer"><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a></span><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noreferrer">地形 Mapzen · USGS · NOAA</a></div><div class="reading-track"><span></span></div></aside>
-    </section><footer class="ending"><p class="eyebrow">${escape(data.dates)}</p><h2>${escape(data.ending?.title ?? data.title)}</h2>${data.ending?.caption ? `<p>${escape(data.ending.caption)}</p>` : ''}<a href="#top">回到封面 ↑</a><small aria-label="作者 Gai KY">Gai KY</small></footer></main>`;
+    </section><footer class="ending"><p class="eyebrow">${escape(data.dates)}</p><h2>${escape(data.ending?.title ?? data.title)}</h2>${data.ending?.caption ? `<p>${escape(data.ending.caption)}</p>` : ''}<a href="#top">回到封面 ↑</a><small>作者 · Sky</small></footer></main>`;
 
   installLightbox(root);
   const routeButton = document.createElement('button');
