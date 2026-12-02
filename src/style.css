@@ -389,3 +389,24 @@ html{scrollbar-gutter:stable}
 .story-column .chapter .story-photo.scene-continuation {
   padding-top: 6px;
 }
+
+.has-cover .cover-bottom a { background:#20322bea;color:white;padding:12px 22px;border:1px solid #ffffff90;border-radius:2px; }
+.prologue { padding-block:clamp(44px,7vh,76px); }
+.vista-interlude { min-height:42svh;padding-block:44px; }
+.arrival-stop { min-height:34svh;padding-block:40px; }
+#kalajun .chapter-opening { height:62svh;min-height:360px; }
+#epilogue .chapter-opening { height:32svh;min-height:200px; }
+.story-column #epilogue { margin-top:32px; }
+.story-column #tekes .scenic-stop { min-height:0; }
+.story-column .story-photo .group-intro { margin:8px auto 12px; }
+#kalajun .story-photo .landscape img { aspect-ratio:auto; }
+.story-column #photo-P061 { padding-inline:0; }
+@media(min-width:851px) {
+ .arrival-triptych { display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:32px 8% 0;align-items:start; }
+ .story-column #sayram .arrival-triptych .story-photo { min-height:0;padding:0;width:100%; }
+ .arrival-triptych .travel-prose,.arrival-triptych .group-intro { grid-column:1/-1; }
+ #sayram .arrival-triptych .photo-layout { width:100%;margin:0; }
+ #photo-sayram-lakeside-road { grid-column:2;grid-row:3/span 2;align-self:center; }
+ #photo-P066 { grid-column:1; }
+ #sayram .arrival-triptych .portrait img { width:100%;max-height:none; }
+}
