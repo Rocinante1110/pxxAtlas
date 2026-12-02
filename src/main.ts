@@ -50,7 +50,7 @@ async function start() {
   const openingMarkup = data.prologue ? `
     <section id="opening" class="prologue" aria-labelledby="opening-title">
       <div class="prologue-preparation"><div class="prologue-copy"><p class="eyebrow">序章 · 出发之前</p><h2 id="opening-title">${escape(data.opening?.heading ?? '从准备出发开始')}</h2>${openingParagraphs}${data.prologue.preparation.caption ? `<p class="prologue-caption">${escape(data.prologue.preparation.caption)}</p>` : ''}</div><div class="prologue-preparation-image">${photo(data.prologue.preparation)}</div></div>
-      <div class="prologue-flight"><div class="prologue-flight-heading"><p class="eyebrow">在空中</p><p>${escape(data.prologue.flight.caption)}</p></div>${photo(data.prologue.flight)}<a class="prologue-continue" href="#vista">走进沿途 ↓</a></div>
+      <a class="prologue-continue" href="#vista">走进沿途 ↓</a>
     </section>` : `<section id="opening" class="opening-note" aria-labelledby="opening-title"><p class="eyebrow">出发之前</p><h2 id="opening-title">${escape(data.opening?.heading ?? '一路向远方')}</h2>${openingParagraphs}<a href="#journey" aria-label="继续浏览旅程">↓</a></section>`;
   const offset = data.arrival ? 1 : 0;
   const navigationStages: Chapter[] = data.arrival ? [{ id: data.arrival.id, title: data.arrival.title, center: data.arrival.center, date: '6 月 13 日', subtitle: '', locationPrecision: 'chapter', photos: [] }, ...data.chapters] : data.chapters;
@@ -62,7 +62,7 @@ async function start() {
   if (!root) return;
   root.innerHTML = `
     <header class="site-header"><a class="wordmark" href="#top">${escape(data.title)}<span>旅行影像 / 2026</span></a><a href="#journey">沿途 <span>↓</span></a></header>
-    <main><section class="cover ${coverAsset ? 'has-cover' : ''} ${coverAsset?.kind === 'photo' ? 'has-photo-cover' : ''}" id="top" aria-labelledby="cover-title"><div class="cover-title"><p class="eyebrow">${escape(data.coverEyebrow ?? '新疆 · 自驾旅行')}</p><h1 id="cover-title">${escape(data.title)}</h1><p class="cover-date">${escape(data.dates)}</p></div><div class="cover-image">${coverMarkup}</div><div class="cover-bottom"><span>一路所见</span><a href="#opening">开始浏览 ↓</a></div></section>
+    <main><section class="cover ${coverAsset ? 'has-cover' : ''} ${coverAsset?.kind === 'photo' ? 'has-photo-cover' : ''}" id="top" aria-labelledby="cover-title"><div class="cover-title"><p class="eyebrow">${escape(data.coverEyebrow ?? '新疆 · 自驾旅行')}</p><h1 id="cover-title">${data.title === '拼西西新疆之旅' ? '拼西西<br>新疆之旅' : escape(data.title)}</h1><p class="cover-date">${escape(data.dates)}</p></div><div class="cover-image">${coverMarkup}</div><div class="cover-bottom"><span>一路所见</span><a href="#opening">开始浏览 ↓</a></div></section>
     ${openingMarkup}
     <section class="vista-interlude" id="vista" aria-labelledby="vista-title"><div class="vista-message"><span class="ground-message" aria-hidden="true"></span><p class="eyebrow">留给后来者的讯息</p><h2 id="vista-title">前有绝景</h2><a href="#journey">向前走 <span aria-hidden="true">↓</span></a></div></section>
     <section class="journey" id="journey" aria-label="旅行照片与联动地图"><div class="story-column">${arrivalMarkup}${data.chapters.map((c, ci) => `
@@ -73,8 +73,10 @@ async function start() {
         </article>` : ''}
         ${c.photos.map((p, pi) => `<article class="photo-section ${p.sequence ? `sequence-${p.sequence}` : ''} ${p.presentation ? `photo-${p.presentation}` : ''} ${c.kind === 'scenic' ? 'scenic-stop' : ''}" data-chapter-index="${ci + offset}" data-photo-index="${pi}" data-map-index="${photoMapStage(navigationStages, ci + offset, pi)}" id="photo-${escape(p.id)}"${p.height > p.width ? ` style="--portrait-ratio:${p.width / p.height}"` : ''}>
           ${c.kind === 'scenic' && pi === 0 ? `<div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)} · 沿途</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>` : ''}
+          ${c.id === 'duku' && pi === 0 ? `<div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)}</div></div><div class="crossing-mobile-map"><svg aria-label="独库公路至库车行程示意" role="img"></svg><p hidden></p><small>独库公路 → 库车 · 行程示意</small></div>` : ''}
+          ${c.id === 'epilogue' && pi === 0 ? '<h2 class="arrival-label">库车</h2>' : ''}
           ${prose(p.beforeText)}
-          <div class="photo-layout">${photo(p)}</div>
+          <div class="photo-layout">${photo(p, c.id === 'duku' || p.id === 'south-kuqa-lamb')}</div>
           ${p.caption && (!p.sequence || p.sequence === 'last') ? `<div class="photo-caption"><p>${escape(p.caption)}</p></div>` : ''}
           ${prose(p.afterText)}
         </article>`).join('')}
@@ -117,8 +119,9 @@ async function start() {
     const ci = Number(node.dataset.chapterIndex);
     const mi = Number(node.dataset.mapIndex ?? ci);
     const c = mapStages[mi];
+    mapSvg.closest('.map-side')?.classList.toggle('crossing-hidden', node.id === 'photo-duku-bare-mountains');
     const chapter = readingPosition(chapterBounds, readingY);
-    const progress = stageProgress(chapter.index, chapter.local, mapStages.length, !!data.arrival);
+    const progress = stageProgress(chapter.index, c.id === 'duku' ? .5 : chapter.local, mapStages.length, !!data.arrival);
     const mapTitle = data.arrival && ci === 0 && node.classList.contains('arrival-road') ? '前往赛里木湖' : c.title;
     if (lastTitle !== mapTitle) {
       lastTitle = mapTitle;
@@ -152,6 +155,19 @@ async function start() {
     catch { /* An invalid URL fragment should not prevent reading the journey. */ }
   };
   measure(); map.resize(); render(); void map.load();
+  const mobileCrossing = root.querySelector<HTMLDivElement>('.crossing-mobile-map');
+  if (mobileCrossing) {
+    const mobileMap = new StoryMap(mobileCrossing.querySelector('svg')!, mobileCrossing.querySelector('p')!, mapStages);
+    const crossingIndex = mapStages.findIndex(stage => stage.id === 'duku');
+    const updateMobileMap = () => {
+      if (!mobileCrossing.clientWidth) return;
+      mobileMap.resize();
+      mobileMap.update(stageProgress(crossingIndex, .5, mapStages.length, !!data.arrival), crossingIndex, false);
+    };
+    new ResizeObserver(updateMobileMap).observe(mobileCrossing);
+    updateMobileMap();
+    void mobileMap.load();
+  }
   const legacyAnchor = ['kuqa', 'bosten'].includes(location.hash.slice(1));
   const restoreY = legacyAnchor ? null : savedReadingY();
   requestAnimationFrame(() => {
