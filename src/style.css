@@ -306,15 +306,10 @@ html{scrollbar-gutter:stable}
 #photo-duku-road-sign .chapter-heading{margin-bottom:1rem}
 #photo-duku-road-sign .travel-prose{margin-block:0 1.5rem}
 #duku :is(.sequence-first,.sequence-middle) .photo img{aspect-ratio:auto;max-height:none;object-fit:contain}
-#photo-duku-bare-mountains{position:relative;background:var(--paper);padding:clamp(30px,6vw,90px) 3% 24px;min-height:0}
-#duku #photo-duku-bare-mountains .photo-layout{width:100%;margin:0}
-#duku #photo-duku-bare-mountains .photo img{aspect-ratio:auto;max-height:none;object-fit:contain}
 #photo-south-kuqa-lamb{padding-top:30px;min-height:0}
 #photo-south-kuqa-lamb .photo-layout,#photo-south-kuqa-lamb .photo-caption{width:100%}
 .arrival-label{font:400 clamp(24px,4vw,46px) "Songti SC",SimSun,serif;margin:0 0 .55em}
 @media(min-width:851px) and (min-height:551px){
- #duku #photo-duku-bare-mountains{width:calc(100% / .55);z-index:1}
- .map-side.crossing-hidden{visibility:hidden}
 }
 @media(max-width:850px){
  .crossing-mobile-map{display:block;position:relative;margin:0 0 24px;background:#e5e5d3}
@@ -333,5 +328,28 @@ html{scrollbar-gutter:stable}
     aspect-ratio: 3 / 2;
     object-fit: cover;
   }
-  #duku #photo-duku-bare-mountains { width: 100%; }
+}
+
+.cover.has-cover { height: 100svh; min-height: 0; }
+.prologue-preparation { margin-bottom: 0; }
+.story-column::after { z-index: -1; }
+.story-column .photo-section:is(.arrival-road, .scenic-stop, .photo-finale),
+#kalajun .photo-section[data-photo-index],
+#duku .photo-section:is(.sequence-first, .sequence-middle, .sequence-last) {
+  width: 100%;
+  padding-inline: 6%;
+}
+.story-column :is(.arrival-road, .scenic-stop, .photo-finale) .photo-layout,
+#kalajun .photo-layout:has(.landscape),
+#duku .photo-layout:has(.landscape) {
+  width: min(100%, 54rem);
+  margin-inline: auto;
+}
+.story-column :is(.scenic-stop, .photo-finale) .landscape img,
+#kalajun .landscape img { max-height: none; }
+.story-column .arrival-road .photo-layout .portrait img,
+#kalajun .photo-layout .portrait img { max-height: 94svh; }
+#kalajun .photo-layout:has(.portrait),
+#kalajun .photo-layout:has(.portrait) + .photo-caption {
+  width: min(100%, calc(94svh * var(--portrait-ratio)));
 }
