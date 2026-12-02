@@ -71,6 +71,7 @@
         },
         {
           "id": "sayram-jump",
+          "sequence": "first",
           "src": "/media/journey/sayram-jump.webp",
           "width": 2400,
           "height": 1600,
@@ -82,6 +83,7 @@
         },
         {
           "id": "sayram-naan",
+          "sequence": "middle",
           "src": "/media/journey/sayram-naan.webp",
           "width": 2400,
           "height": 1600,
@@ -93,11 +95,12 @@
         },
         {
           "id": "sayram-lakeside-pair",
+          "sequence": "last",
           "src": "/media/journey/sayram-lakeside-pair.webp",
           "width": 2400,
           "height": 1600,
           "alt": "湖岸上的两个人",
-          "caption": "湖岸上的一对",
+          "caption": "赛里木湖畔",
           "gps": null,
           "locationBasis": "用户确认地点",
           "role": "photo"
@@ -252,6 +255,7 @@
       "photos": [
         {
           "id": "kalajun-rolling-grassland",
+          "sequence": "first",
           "src": "/media/journey/kalajun-rolling-grassland.webp",
           "width": 2400,
           "height": 1350,
@@ -264,6 +268,7 @@
         },
         {
           "id": "kalajun-grassland-layers",
+          "sequence": "last",
           "src": "/media/journey/kalajun-grassland-layers.webp",
           "width": 2400,
           "height": 1350,
@@ -463,6 +468,7 @@
         },
         {
           "id": "P127",
+          "sequence": "first",
           "src": "/media/journey/P127.webp",
           "width": 2000,
           "height": 902,
@@ -477,6 +483,7 @@
         },
         {
           "id": "P131",
+          "sequence": "middle",
           "src": "/media/journey/P131.webp",
           "width": 2000,
           "height": 900,
@@ -491,6 +498,7 @@
         },
         {
           "id": "duku-bare-mountains",
+          "sequence": "last",
           "src": "/media/journey/duku-bare-mountains.webp",
           "width": 2270,
           "height": 1024,

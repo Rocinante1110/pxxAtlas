@@ -71,11 +71,11 @@ async function start() {
           <div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)}</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>
           ${c.poster ? `<figure class="photo chapter-poster"><img src="${escape(assetUrl(c.poster.src))}" alt="${escape(c.poster.alt)}" width="${c.poster.width}" height="${c.poster.height}" loading="lazy" decoding="async"><span class="media-fallback" hidden>海报暂时无法加载</span></figure>` : ''}
         </article>` : ''}
-        ${c.photos.map((p, pi) => `<article class="photo-section ${p.presentation ? `photo-${p.presentation}` : ''} ${c.kind === 'scenic' ? 'scenic-stop' : ''}" data-chapter-index="${ci + offset}" data-photo-index="${pi}" data-map-index="${photoMapStage(navigationStages, ci + offset, pi)}" id="photo-${escape(p.id)}">
+        ${c.photos.map((p, pi) => `<article class="photo-section ${p.sequence ? `sequence-${p.sequence}` : ''} ${p.presentation ? `photo-${p.presentation}` : ''} ${c.kind === 'scenic' ? 'scenic-stop' : ''}" data-chapter-index="${ci + offset}" data-photo-index="${pi}" data-map-index="${photoMapStage(navigationStages, ci + offset, pi)}" id="photo-${escape(p.id)}"${p.height > p.width ? ` style="--portrait-ratio:${p.width / p.height}"` : ''}>
           ${c.kind === 'scenic' && pi === 0 ? `<div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)} · 沿途</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>` : ''}
           ${prose(p.beforeText)}
           <div class="photo-layout">${photo(p)}</div>
-          ${p.caption ? `<div class="photo-caption"><p>${escape(p.caption)}</p></div>` : ''}
+          ${p.caption && (!p.sequence || p.sequence === 'last') ? `<div class="photo-caption"><p>${escape(p.caption)}</p></div>` : ''}
           ${prose(p.afterText)}
         </article>`).join('')}
       </section>`).join('')}</div>

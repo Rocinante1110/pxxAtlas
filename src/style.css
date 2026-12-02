@@ -207,3 +207,78 @@ html{scrollbar-gutter:stable}
 .route-overview footer{display:flex;justify-content:space-between;gap:12px;margin-top:18px;font-size:10px;line-height:1.8;color:var(--muted)}
 .route-overview footer p{margin:0}
 @media(max-width:650px){.lightbox-controls{gap:10px}.lightbox-controls button{padding-inline:12px}.route-overview{padding:20px 14px;width:96vw}.route-overview h2{font-size:24px}.route-close{font-size:12px;padding:8px}.overview-layout{display:block}.overview-map{height:42svh;min-height:260px}.overview-layout nav{margin-top:20px}.overview-layout ol{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.route-overview footer{display:block}.route-overview footer p+p{margin-top:8px}}
+
+.vista-message h2 {
+  font-style: normal;
+  transform: skewX(-12deg);
+  letter-spacing: .16em;
+  text-indent: .16em;
+}
+.story-column .photo-layout .photo {
+  background: transparent;
+  box-shadow: none;
+}
+.story-column .photo-layout .photo.portrait {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.story-column .photo-layout .portrait img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 68svh;
+}
+@media (min-width: 851px) {
+  .story-column .photo-feature {
+    width: 100%;
+    min-height: auto;
+  }
+  .photo-feature .photo-layout,
+  .photo-feature .photo-caption {
+    width: min(100%, 54rem);
+    margin-inline: auto;
+  }
+}
+
+/* Match the caption to the rendered portrait, including its viewport height limit. */
+.story-column .photo-section[data-photo-index] .photo-layout:has(.portrait),
+.story-column .photo-section[data-photo-index] .photo-layout:has(.portrait) + .photo-caption {
+  width: min(100%, calc(68svh * var(--portrait-ratio)));
+  margin-inline: auto;
+}
+.photo-layout:has(.portrait) + .photo-caption {
+  margin-top: 8px;
+}
+.photo-section[data-photo-index] > .travel-prose:has(+ .photo-layout) {
+  margin-bottom: clamp(16px, 2.5vh, 28px);
+}
+.photo-section[data-photo-index] > :is(.photo-layout, .photo-caption) + .travel-prose {
+  margin-top: clamp(16px, 2.5vh, 28px);
+}
+
+.story-column .photo-caption {
+  justify-content: center;
+  text-align: center;
+}
+.story-column .photo-section:is(.sequence-first, .sequence-middle, .sequence-last) {
+  width: 100%;
+  min-height: 0;
+  padding-inline: 6%;
+  border-bottom: 0;
+}
+.story-column :is(.sequence-first, .sequence-middle, .sequence-last) .photo-layout {
+  width: min(100%, 54rem);
+  margin-inline: auto;
+}
+.story-column :is(.sequence-first, .sequence-middle, .sequence-last) .photo img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+.story-column .photo-section:is(.sequence-first, .sequence-middle) {
+  padding-bottom: 6px;
+}
+.story-column .photo-section:is(.sequence-middle, .sequence-last) {
+  padding-top: 0;
+}

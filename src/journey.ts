@@ -2,6 +2,7 @@ export type Coordinate = [number, number];
 export interface JourneyPhoto {
   id: string; src: string; width: number; height: number; alt: string; caption: string;
   gps: Coordinate | null; locationBasis: string; role: 'opening' | 'photo';
+  sequence?: 'first' | 'middle' | 'last';
   presentation?: 'feature' | 'compact' | 'finale';
   beforeText?: string[];
   afterText?: string[];
