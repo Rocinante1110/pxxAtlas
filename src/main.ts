@@ -32,6 +32,8 @@ function photo(p: Pick<JourneyPhoto, 'src' | 'width' | 'height' | 'alt'>, eager 
   return `<figure class="photo ${p.height > p.width ? 'portrait' : 'landscape'}">${zoom ? `<button class="photo-zoom" type="button" aria-label="${escape(p.alt)} - 查看大图">` : ''}<img${responsive} src="${escape(assetUrl(p.src))}" alt="${escape(p.alt)}" width="${p.width}" height="${p.height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">${zoom ? '<span class="zoom-hint" aria-hidden="true">放大 +</span></button>' : ''}<span class="media-fallback" hidden>这张照片暂时无法加载</span></figure>`;
 }
 
+const leadPhotos = new Set(['P061', 'xiata-distant-mountains', 'kalajun-rolling-grassland', 'kurdening-mountain-road', 'duku-bare-mountains', 'bosten-final-group']);
+
 function prose(paragraphs?: string[]) {
   return paragraphs?.length ? `<div class="travel-prose">${paragraphs.map(text => `<p>${escape(text)}</p>`).join('')}</div>` : '';
 }
@@ -69,7 +71,7 @@ async function start() {
           <div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)}</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>
           ${c.poster ? `<figure class="photo chapter-poster"><img src="${escape(assetUrl(c.poster.src))}" alt="${escape(c.poster.alt)}" width="${c.poster.width}" height="${c.poster.height}" loading="lazy" decoding="async"><span class="media-fallback" hidden>海报暂时无法加载</span></figure>` : ''}
         </article>` : ''}
-        ${c.photos.map((p, pi) => `<article class="photo-section ${p.sequence ? `sequence-${p.sequence}` : ''} ${p.presentation ? `photo-${p.presentation}` : ''} ${c.kind === 'scenic' ? 'scenic-stop' : ''}" data-chapter-index="${ci + offset}" data-photo-index="${pi}" data-map-index="${photoMapStage(navigationStages, ci + offset, pi)}" id="photo-${escape(p.id)}"${p.height > p.width ? ` style="--portrait-ratio:${p.width / p.height}"` : ''}>
+        ${c.photos.map((p, pi) => `<article class="photo-section story-photo ${leadPhotos.has(p.id) ? 'lead-photo' : ''} ${(p.sequence === 'middle' || p.sequence === 'last') ? 'scene-continuation' : ''} ${p.sequence ? `sequence-${p.sequence}` : ''} ${p.presentation ? `photo-${p.presentation}` : ''} ${c.kind === 'scenic' ? 'scenic-stop' : ''}" data-chapter-index="${ci + offset}" data-photo-index="${pi}" data-map-index="${photoMapStage(navigationStages, ci + offset, pi)}" id="photo-${escape(p.id)}"${p.height > p.width ? ` style="--portrait-ratio:${p.width / p.height}"` : ''}>
           ${c.kind === 'scenic' && pi === 0 ? `<div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)} · 沿途</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>` : ''}
           ${c.id === 'duku' && pi === 0 ? `<div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)}</div></div><div class="crossing-mobile-map"><svg aria-label="独库公路至库车行程示意" role="img"></svg><p hidden></p><small>独库公路 → 库车 · 行程示意</small></div>` : ''}
           ${c.id === 'epilogue' && pi === 0 ? '<h2 class="arrival-label">库车</h2>' : ''}

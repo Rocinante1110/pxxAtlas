@@ -353,3 +353,39 @@ html{scrollbar-gutter:stable}
 #kalajun .photo-layout:has(.portrait) + .photo-caption {
   width: min(100%, calc(94svh * var(--portrait-ratio)));
 }
+
+/* Spacing follows scenes inside the existing map and reading columns. */
+.story-column .chapter + .chapter { margin-top: clamp(80px, 9vh, 120px); }
+.story-column .chapter .story-photo.story-photo {
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  padding: 40px 11% 0;
+}
+.story-column .chapter .story-photo.lead-photo { padding-inline: 3%; }
+.story-column .chapter .story-photo.scene-continuation { padding-top: 12px; }
+.story-column .chapter .story-photo .photo-caption {
+  margin: 10px auto 0;
+  width: auto;
+  align-self: center;
+}
+.story-column .story-photo .travel-prose {
+  margin: 18px auto;
+  text-align: left;
+}
+.story-column .chapter .story-photo:last-child { padding-bottom: 32px; }
+.story-column #tekes .scenic-stop { padding-block: 20px; }
+.story-column #photo-bosten-final-group { padding-top: 56px; }
+@media(max-width:850px) {
+  .story-column .chapter + .chapter { margin-top: 48px; }
+  .story-column .chapter .story-photo.story-photo { padding: 28px 6% 0; }
+  .story-column .chapter .story-photo.lead-photo { padding-inline: 2%; }
+  .story-column .chapter .story-photo.scene-continuation { padding-top: 10px; }
+}
+
+.story-column .chapter .story-photo:is(.sequence-first, .sequence-middle) {
+  padding-bottom: 0;
+}
+.story-column .chapter .story-photo.scene-continuation {
+  padding-top: 6px;
+}

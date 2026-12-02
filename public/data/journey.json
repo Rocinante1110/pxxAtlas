@@ -15,6 +15,7 @@
       "photos": [
         {
           "id": "sayram-guozigou",
+          "sequence": "first",
           "src": "/media/journey/sayram-guozigou.webp",
           "width": 1440,
           "height": 960,
@@ -29,6 +30,7 @@
         },
         {
           "id": "sayram-lakeside-road",
+          "sequence": "middle",
           "src": "/media/journey/sayram-lakeside-road.webp",
           "width": 1259,
           "height": 1679,
@@ -40,11 +42,12 @@
         },
         {
           "id": "P066",
+          "sequence": "last",
           "src": "/media/journey/P066.webp",
           "width": 2000,
           "height": 1500,
           "alt": "车窗里的湖景",
-          "caption": "车窗里的湖景",
+          "caption": "从果子沟大桥到赛里木湖畔",
           "gps": [
             81.08939722222222,
             44.70823611111111
@@ -58,7 +61,7 @@
           "width": 2000,
           "height": 1506,
           "alt": "花海、湖水和天幕",
-          "caption": "花海、湖水和天幕",
+          "caption": "",
           "afterText": [
             "高山、冰川、森林、草原映射在清澈的湖水上，天地浑然一体；湖畔林茂涧清，草盛花繁，构成了一幅静谧、温馨，如诗如画的美景。"
           ],
@@ -110,7 +113,7 @@
           "width": 2400,
           "height": 1350,
           "alt": "赛里木湖途中，雨云笼罩公路",
-          "caption": "雨中的赛里木湖",
+          "caption": "",
           "id": "sayram-rain",
           "gps": null,
           "locationBasis": "用户确认赛里木湖；GPS无效，具体岸段不确定",
@@ -162,6 +165,7 @@
         },
         {
           "id": "P072",
+          "sequence": "first",
           "src": "/media/journey/P072.webp",
           "width": 2000,
           "height": 1125,
@@ -176,11 +180,12 @@
         },
         {
           "id": "P083",
+          "sequence": "last",
           "src": "/media/journey/P083.webp",
           "width": 2000,
           "height": 1500,
           "alt": "雪山前的休息时刻",
-          "caption": "雪山前的休息时刻",
+          "caption": "夏塔途中，林间合影与雪山前的小憩",
           "gps": [
             80.835055,
             42.465617
@@ -190,6 +195,7 @@
         },
         {
           "id": "P084",
+          "sequence": "first",
           "src": "/media/journey/P084.webp",
           "width": 900,
           "height": 1600,
@@ -204,11 +210,12 @@
         },
         {
           "id": "xiata-tree-group",
+          "sequence": "last",
           "src": "/media/journey/xiata-tree-group.webp",
           "width": 2400,
           "height": 1350,
           "alt": "大家趴在树干上的合影",
-          "caption": "趴在树干上",
+          "caption": "林间的松鼠和树干上的合影",
           "gps": [
             80.835055,
             42.465617
@@ -222,7 +229,7 @@
           "width": 2400,
           "height": 1080,
           "alt": "离开夏塔后，途中遇见双彩虹",
-          "caption": "双彩虹。",
+          "caption": "",
           "gps": [
             81.4269388889,
             42.9508027778
@@ -386,6 +393,7 @@
         },
         {
           "id": "P036",
+          "sequence": "first",
           "src": "/media/journey/P036.webp",
           "width": 2000,
           "height": 1125,
@@ -397,11 +405,12 @@
         },
         {
           "id": "P119",
+          "sequence": "last",
           "src": "/media/journey/P119.webp",
           "width": 900,
           "height": 1600,
           "alt": "溪边的狗与马",
-          "caption": "溪边的狗与马",
+          "caption": "库尔德宁，骑马时的影子与溪边的狗和马",
           "gps": null,
           "locationBasis": "用户确认地点",
           "role": "photo"
@@ -423,7 +432,7 @@
           "width": 1350,
           "height": 2400,
           "alt": "库尔德宁景区内处理车辆异响的小插曲",
-          "caption": "景区工作人员和我们一起看车胎状况",
+          "caption": "",
           "gps": null,
           "locationBasis": "用户确认库尔德宁景区；不推断具体停车点",
           "role": "photo",
@@ -503,7 +512,7 @@
           "width": 2270,
           "height": 1024,
           "alt": "独库公路沿途的裸岩山地",
-          "caption": "一路向南，眼前从绿色草坡换成了裸露的岩壁。",
+          "caption": "",
           "gps": null,
           "locationBasis": "用户确认旅途场景；不推断具体拍摄点",
           "role": "photo"
@@ -548,6 +557,7 @@
         },
         {
           "id": "south-qiuci-museum",
+          "sequence": "first",
           "src": "/media/journey/south-qiuci-museum.webp",
           "width": 2400,
           "height": 1080,
@@ -562,11 +572,12 @@
         },
         {
           "id": "P132",
+          "sequence": "last",
           "src": "/media/journey/P132.webp",
           "width": 900,
           "height": 1600,
           "alt": "库车花帽巷",
-          "caption": "库车花帽巷",
+          "caption": "库车 · 龟兹博物馆与花帽巷",
           "gps": [
             82.92762777777779,
             41.71649444444445
@@ -591,7 +602,7 @@
           "width": 1920,
           "height": 1280,
           "alt": "博斯腾湖前的同行合照",
-          "caption": "博斯腾湖合影",
+          "caption": "",
           "gps": null,
           "locationBasis": "用户确认旅途场景；不推断具体拍摄点",
           "role": "photo",
