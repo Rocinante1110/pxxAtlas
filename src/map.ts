@@ -151,7 +151,7 @@ export class StoryMap {
     const cameraX = x + ((center?.[0] ?? x) - x) * weight;
     const cameraY = y + ((center?.[1] ?? y) - y) * weight;
     const desktop = this.width > 850 && this.height > 550;
-    this.scale = scale; this.tx = this.width * (desktop ? .76 : .5) - cameraX * scale; this.ty = this.height * .46 - cameraY * scale;
+    this.scale = scale; this.tx = this.width * (desktop ? .76 : .5) - cameraX * scale; this.ty = this.height * (this.width <= 850 && !this.overview ? .32 : .46) - cameraY * scale;
     this.camera.setAttribute('transform', `translate(${this.tx} ${this.ty}) scale(${scale})`);
     this.labels.forEach((label, index) => {
       label.classList.toggle('current', index === chapter);

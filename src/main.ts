@@ -73,7 +73,6 @@ async function start() {
         </article>` : ''}
         ${c.photos.map((p, pi) => `${p.id === 'sayram-guozigou' ? `<div class="arrival-triptych">${prose(p.beforeText)}<div class="photo-caption group-intro"><p>${escape(c.photos[2].caption)}</p></div>` : ''}<article class="photo-section story-photo ${leadPhotos.has(p.id) ? 'lead-photo' : ''} ${(p.sequence === 'middle' || p.sequence === 'last') ? 'scene-continuation' : ''} ${p.sequence ? `sequence-${p.sequence}` : ''} ${p.presentation ? `photo-${p.presentation}` : ''} ${c.kind === 'scenic' ? 'scenic-stop' : ''}" data-chapter-index="${ci + offset}" data-photo-index="${pi}" data-map-index="${photoMapStage(navigationStages, ci + offset, pi)}" id="photo-${escape(p.id)}"${p.height > p.width ? ` style="--portrait-ratio:${p.width / p.height}"` : ''}>
           ${c.kind === 'scenic' && pi === 0 ? `<div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)} · 沿途</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>` : ''}
-          ${c.id === 'duku' && pi === 0 ? `<div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)}</div></div><div class="crossing-mobile-map"><svg aria-label="独库公路至库车行程示意" role="img"></svg><p hidden></p><small>独库公路 → 库车 · 行程示意</small></div>` : ''}
           ${c.id === 'epilogue' && pi === 0 ? '<h2 class="arrival-label">库车</h2>' : ''}
           ${p.id === 'sayram-guozigou' ? '' : prose(p.beforeText)}
           ${p.id !== 'sayram-guozigou' && p.sequence === 'first' && c.photos.slice(pi + 1).find(q => q.sequence === 'last')?.caption ? `<div class="photo-caption group-intro"><p>${escape(c.photos.slice(pi + 1).find(q => q.sequence === 'last')!.caption)}</p></div>` : ''}
@@ -83,7 +82,7 @@ async function start() {
         </article>${p.id === 'P066' ? '</div>' : ''}`).join('')}
       </section>`).join('')}</div>
       <aside class="map-side" aria-label="随阅读联动的行程地图"><div class="map-heading"><div><p class="eyebrow">沿途地点</p><h2 class="map-title"></h2></div><span class="north">↑<small>北</small></span></div><div class="map-canvas"><svg class="story-map" role="img" aria-label="旅行地点连线示意，非实际行车轨迹"></svg><p class="map-fallback" role="status" hidden></p></div><p class="map-disclaimer">地点与连线为行程示意</p><nav class="chapter-nav" aria-label="跳转章节">${navigationStages.map(c => `<a href="#${escape(c.id)}" title="${escape(c.title)}">${escape(c.title)}</a>`).join('')}</nav><div class="map-footer"><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Natural Earth</a></span><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noreferrer">地形 Mapzen · USGS · NOAA</a></div><div class="reading-track"><span></span></div></aside>
-    </section><footer class="ending"><p class="eyebrow">${escape(data.dates)}</p><h2>${escape(data.ending?.title ?? data.title)}</h2>${data.ending?.caption ? `<p>${escape(data.ending.caption)}</p>` : ''}<a href="#top">回到封面 ↑</a><small>© 2026 Sky</small></footer></main>`;
+    <button type="button" class="mobile-route" aria-haspopup="dialog" aria-label="打开完整路线并跳转章节">路线 ↗</button></section><footer class="ending"><p class="eyebrow">${escape(data.dates)}</p><h2>${escape(data.ending?.title ?? data.title)}</h2>${data.ending?.caption ? `<p>${escape(data.ending.caption)}</p>` : ''}<a href="#top">回到封面 ↑</a><small>© 2026 Sky</small></footer></main>`;
 
   installLightbox(root);
   const routeButton = document.createElement('button');
@@ -91,6 +90,7 @@ async function start() {
   routeButton.textContent = '回看完整路线 ↗';
   routeButton.setAttribute('aria-haspopup', 'dialog');
   requiredElement(root, '.ending>a').before(routeButton);
+  requiredElement(root, '.mobile-route').addEventListener('click', () => routeButton.click());
   installRouteOverview(routeButton, mapStages, navigationStages, data.dates);
   const get = <T extends Element>(selector: string): T => {
     const node = document.querySelector<T>(selector);
@@ -155,19 +155,6 @@ async function start() {
     catch { /* An invalid URL fragment should not prevent reading the journey. */ }
   };
   measure(); map.resize(); render(); void map.load();
-  const mobileCrossing = root.querySelector<HTMLDivElement>('.crossing-mobile-map');
-  if (mobileCrossing) {
-    const mobileMap = new StoryMap(mobileCrossing.querySelector('svg')!, mobileCrossing.querySelector('p')!, mapStages);
-    const crossingIndex = mapStages.findIndex(stage => stage.id === 'duku');
-    const updateMobileMap = () => {
-      if (!mobileCrossing.clientWidth) return;
-      mobileMap.resize();
-      mobileMap.update(stageProgress(crossingIndex, .5, mapStages.length, !!data.arrival), crossingIndex, false);
-    };
-    new ResizeObserver(updateMobileMap).observe(mobileCrossing);
-    updateMobileMap();
-    void mobileMap.load();
-  }
   const legacyAnchor = ['kuqa', 'bosten'].includes(location.hash.slice(1));
   const restoreY = legacyAnchor ? null : savedReadingY();
   requestAnimationFrame(() => {

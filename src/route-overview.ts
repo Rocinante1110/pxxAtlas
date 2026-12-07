@@ -31,7 +31,9 @@ export function installRouteOverview(trigger: HTMLButtonElement, stages: Chapter
   let loaded = false;
   let overflow = '';
   let readingY = 0;
+  let opener: HTMLElement = trigger;
   trigger.addEventListener('click', () => {
+    opener = document.querySelector<HTMLElement>('.mobile-route:focus') ?? trigger;
     if (dialog.open) return;
     destination = null;
     overflow = document.body.style.overflow; readingY = scrollY;
@@ -51,7 +53,7 @@ export function installRouteOverview(trigger: HTMLButtonElement, stages: Chapter
       if (!focusTarget.matches('button, a[href]')) focusTarget.setAttribute('tabindex', '-1');
       focusTarget.focus({ preventScroll: true });
     } else {
-      trigger.focus({ preventScroll: true });
+      opener.focus({ preventScroll: true });
       scrollTo({ top: readingY, behavior: 'instant' });
     }
   });

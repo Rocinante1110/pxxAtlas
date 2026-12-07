@@ -410,3 +410,53 @@ html{scrollbar-gutter:stable}
  #photo-P066 { grid-column:1; }
  #sayram .arrival-triptych .portrait img { width:100%;max-height:none; }
 }
+
+.mobile-route { display: none; }
+@media (max-width: 850px) {
+  .journey { display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate; }
+  .journey > * { grid-area: 1 / 1; }
+  .map-side {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .map-canvas { position: absolute; inset: 0; margin: 0; }
+  .map-heading, .map-disclaimer, .chapter-nav { display: none; }
+  .map-footer {
+    position: absolute;
+    bottom: 6px;
+    left: 8px;
+    background: #f5f2e9cc;
+    padding: 3px;
+    pointer-events: auto;
+  }
+  .story-column { position: relative; z-index: 1; pointer-events: none; }
+  .story-column button, .story-column a { pointer-events: auto; }
+  .story-column .photo-section:not(.chapter-opening) {
+    background: #f5f2e9c9;
+    border: 0;
+  }
+  .story-column .chapter + .chapter, .story-column #epilogue {
+    margin-top: clamp(160px, 36svh, 360px);
+  }
+  .story-column .arrival-stop { min-height: 52svh; background: transparent; }
+  .story-column .photo-caption { color: var(--ink); }
+  .mobile-route {
+    display: block;
+    position: sticky;
+    top: calc(100dvh - 76px - env(safe-area-inset-bottom));
+    align-self: start;
+    justify-self: end;
+    margin-right: 14px;
+    z-index: 3;
+    border: 1px solid #526d5955;
+    border-radius: 24px;
+    background: #faf8f0f2;
+    color: var(--ink);
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+}
