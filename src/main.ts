@@ -1,3 +1,4 @@
+import { installWorld } from './world';
 import { assetUrl } from './asset-url';
 import { requiredElement } from './dom';
 import 'lxgw-wenkai-webfont/lxgwwenkai-bold.css';
@@ -8,7 +9,7 @@ import { photoMemory } from './map-memories';
 import { installRouteOverview } from './route-overview';
 import { StoryMap } from './map';
 import { followProgress } from './motion';
-import { readingPosition, stageProgress, canonicalChapterId, mapReadingStages, photoMapStage, mapStageBounds } from './journey';
+import { readingPosition, sequenceOverlap, stageProgress, canonicalChapterId, mapReadingStages, photoMapStage, mapStageBounds } from './journey';
 import type { Chapter, Journey, JourneyPhoto, ReadingBounds } from './journey';
 
 const root = document.querySelector<HTMLDivElement>('#app');
@@ -75,7 +76,7 @@ async function start() {
           ${c.kind === 'scenic' && pi === 0 ? `<div class="chapter-heading"><div class="chapter-kicker">${escape(c.date)} · 沿途</div><h2 id="title-${escape(c.id)}">${escape(c.title)}</h2><p>${escape(c.subtitle)}</p></div>` : ''}
           ${c.id === 'epilogue' && pi === 0 ? '<h2 class="arrival-label">库车</h2>' : ''}
           ${p.id === 'sayram-guozigou' ? '' : prose(p.beforeText)}
-          ${p.id !== 'sayram-guozigou' && p.sequence === 'first' && c.photos.slice(pi + 1).find(q => q.sequence === 'last')?.caption ? `<div class="photo-caption group-intro"><p>${escape(c.photos.slice(pi + 1).find(q => q.sequence === 'last')!.caption)}</p></div>` : ''}
+          ${p.id !== 'sayram-guozigou' && p.sequence === 'first' && c.photos.slice(pi + 1).find(q => q.sequence === 'last')?.caption ? `<div class="photo-caption group-intro"><p>${escape(c.photos.slice(pi + 1).find(q => q.sequence === 'last')?.caption ?? '')}</p></div>` : ''}
           <div class="photo-layout">${photo(p, leadPhotos.has(p.id) || c.id === 'duku' || p.id === 'south-kuqa-lamb')}</div>
           ${p.caption && !p.sequence ? `<div class="photo-caption"><p>${escape(p.caption)}</p></div>` : ''}
           ${prose(p.afterText)}
@@ -105,12 +106,17 @@ async function start() {
   mapSvg.setAttribute('aria-label', '旅行地点连线示意，点击地点跳转章节，非实际行车轨迹');
   const map = new StoryMap(mapSvg, get<HTMLElement>('.map-fallback'), mapStages, false, destinations);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const world = installWorld(get<HTMLElement>('.map-canvas'), sections, mapStages, motion);
+  const triptych = sections.filter(node => node.closest('.arrival-triptych'));
+  const firstGrouped = sections.indexOf(triptych[0]);
+  let cameraBounds: ReadingBounds[] = [];
   installEntrances(root, motion);
   let sectionBounds: ReadingBounds[] = []; let chapterBounds: ReadingBounds[] = []; let frame = 0; let last = -1;
   let displayedProgress: number | null = null; let previousTime = 0; let lastTitle = '';
   const measure = () => {
     const bounds = (node: HTMLElement) => ({ top: node.getBoundingClientRect().top + scrollY, height: node.offsetHeight });
     sectionBounds = sections.map(bounds); chapterBounds = mapStageBounds(sectionBounds, sections.map(section => Number(section.dataset.mapIndex ?? section.dataset.chapterIndex)));
+    cameraBounds = sequenceOverlap(sectionBounds, firstGrouped, triptych.length);
   };
   const render = (time = performance.now()) => {
     frame = 0;
@@ -135,6 +141,12 @@ async function start() {
     }
     displayedProgress = displayedProgress === null || motion.matches ? progress : followProgress(displayedProgress, progress, previousTime ? time - previousTime : 16);
     previousTime = time;
+    const end = sectionBounds[sectionBounds.length - 1];
+    const shot = innerWidth <= 850
+      ? readingPosition(cameraBounds, scrollY + innerHeight * .55)
+      : cameraBounds === sectionBounds ? current : readingPosition(cameraBounds, readingY);
+    world(shot.index, shot.local, displayedProgress,
+      scrollY + innerHeight > sectionBounds[0].top && scrollY < end.top + end.height);
     map.update(displayedProgress, mi, motion.matches);
     const arriving = !!data.arrival && ci === 0;
     const stageRect = node.getBoundingClientRect();

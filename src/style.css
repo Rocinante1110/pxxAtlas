@@ -460,3 +460,51 @@ html{scrollbar-gutter:stable}
     font-size: 14px;
   }
 }
+
+/* V2: retain the SVG until the first successful frame. */
+.world,.world>div,.world canvas{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.world{visibility:hidden}
+.world-ready .world{visibility:visible}
+.world-ready .story-map{opacity:0}
+.world .place,.world .landmark{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#fff6dc;font:600 15px SimSun,serif;letter-spacing:.1em;text-shadow:0 1px 3px #071711,0 2px 8px #062315,0 0 14px #16251a}
+.world .place.here{color:#ffdf90;font-size:17px}
+.world .landmark{font:600 16px SimSun,serif;letter-spacing:.28em}
+.map-side:has(.world-ready) .north{display:none}
+.map-side:has(.world-ready) .chapter-nav{opacity:.94}
+@media(max-width:850px){
+ /* Keep one aperture above the moving photo strip, including dense photo
+    sequences. Adding padding to every photo cannot keep it open on scroll. */
+ .journey .story-column :is(.chapter,.photo-section){scroll-margin-top:max(0px,40svh - 74px)}
+ .journey .story-column .photo-section{background:transparent}
+ .journey:has(.world-ready) .story-column{background:var(--paper)}
+ .journey .map-side:has(.world-ready){z-index:2;background:transparent}
+ .map-canvas.world-ready{mask-image:linear-gradient(#000 36%,transparent 40%)}
+ .map-canvas.world-ready::after{content:"";position:absolute;inset:0 0 61%;pointer-events:auto;background:linear-gradient(transparent 79%,var(--paper) 100%)}
+ .map-side:has(.world-ready) .map-footer{bottom:auto;top:calc(36svh - 10px);padding:1px 4px;border-radius:3px;color:#485b49}
+ .journey .story-column .photo-section .travel-prose{background:#f5f2e9e0;padding:8px;border-radius:4px}
+ .journey .story-column .photo-section .photo-caption{background:#f5f2e9e0;color:#293c34}
+ .journey .story-column .photo-section .photo{max-height:48svh}
+ .journey .story-column .photo img{max-height:48svh;object-fit:contain}
+ .world .place{font-size:11px;padding:4px}
+ .world .landmark{font-size:12px}
+}
+
+@media(min-width:851px) and (min-height:551px){
+ .map-side:has(.world-ready) .chapter-nav {left:57%;right:2%;bottom:42px;grid-template-columns:repeat(4,1fr);padding:5px 10px;gap:0 5px;border-radius:8px;background:#fffbefdb}
+ .map-side:has(.world-ready) .chapter-nav a{justify-content:center;padding:4px 0}
+ .map-side:has(.world-ready) .map-heading{top:24px;left:auto;padding:6px 16px;background:#f7f4eadd;border-radius:6px}
+ .map-side:has(.world-ready) .map-heading h2{font-size:19px}
+ .map-side:has(.world-ready) .map-heading .eyebrow{display:none}
+ .map-side:has(.world-ready) .map-disclaimer{top:75px;padding:2px 6px;border-radius:4px;background:#f7f4eadb;color:#343f36}
+ .map-side:has(.world-ready) .map-footer{left:57%;right:2%;bottom:11px;color:#384137;font-size:9px;text-shadow:none}
+ .map-side:has(.world-ready) .map-footer > :is(span, a){padding:1px 4px;border-radius:4px;background:#f7f4eadb}
+}
+
+.route-overview button[data-memory]::after{content:attr(data-memory);font:11px system-ui;color:#687362;margin-left:8px}
+
+.overview-map svg{touch-action:none;cursor:grab}
+.overview-tools{position:absolute;bottom:10px;right:10px;display:flex;gap:4px}
+.overview-tools button{background:#fffdf2e8;padding:8px 12px;font-size:12px;border:1px solid #5f755043;border-radius:20px;cursor:pointer;color:var(--ink)}
+@media(min-width:851px) and (min-height:551px){
+ .mobile-route{display:block;position:sticky;grid-area:1/1;top:26px;justify-self:end;align-self:start;margin-right:calc(4vw + 140px);z-index:3;background:#f7f4eaea;border:0;border-radius:20px;cursor:pointer;padding:10px 18px;color:var(--ink)}
+}

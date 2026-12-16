@@ -1,0 +1,279 @@
+import * as T from './three.js'
+
+// Each panorama has its own skyline. Pairs are bearing in radians from the
+// valley axis and crest height at the back of the range (in scene units).
+const skylines = {
+ lake: [-2.5,91,-2,98,-1.82,115,-1.68,93,-1.53,148,-1.47,116,
+       -1.405,144,-1.358,138,-1.32,194,-1.28,169,-1.255,178,-1.183,119,
+       -1.107,106,-1.045,146,-.98,137,-.86,99,-.743,119,-.692,162,
+       -.65,151,-.589,190,-.54,149,-.523,156,-.461,123,-.38,91,-.27,137,
+       -.13,99,.025,111,.18,146,.38,109,.61,147,1.4,86,2.5,131],
+ glacier: [-2.5,180, -.85,222, -.47,176, -.36,244, -.288,162, -.227,174,
+           -.157,216, -.119,205, -.063,253, -.022,238, .013,209, .057,230,
+           .157,153, .231,185, .27,145, .45,228, 1.31,168, 2.5,218],
+ pass: [-2.5,100, -1.33,180, -.83,153, -.43,199, -.27,139, -.19,175,
+        -.11,159, -.065,198, .036,135, .15,168, .23,134, .51,213, 2.5,120],
+ forest: [-2.5,80, -.9,185, -.38,155, -.285,182, -.107,118, .01,135,
+          .12,151, .37,128, .7,175, 1.12,138, 1.34,186, 1.53,140, 2.5,135],
+ inlet: [-2.5,51, -.79,51, -.6,35, -.21,53, -.088,49, .21,65,
+         .38,57, .55,75, .685,65, .81,62, 1.2,44, 2.5,61],
+ shore: [-2.5,46, -1.74,31, -1.44,45, -1.18,27, -.87,51, -.65,35, -.15,55, 2.5,48],
+ rainbow: [-2.5,17, -.76,12, -.23,8, .04,21, .167,24, .33,14, .67,18, 2.5,11]
+}
+
+// Repeatable, seamless value noise and a compact, mipmapped erosion texture.
+// Its red/green channels store the cross-slope and downslope derivatives.
+const {floor,abs,sin,cos} = Math
+const mix = T.MathUtils.lerp
+let seed = 41
+const values = Float32Array.from({length:65536}, () => {
+ seed = (Math.imul(seed,1664525)+1013904223) >>> 0
+ return seed / 2147483648 - 1
+})
+function field(x,z,mask=255){
+ const a=floor(x), b=floor(z), i=a&mask, j=(a+1)&mask
+ const k=(b&mask)<<8, l=((b+1)&mask)<<8
+ let u=x-a,v=z-b
+ u*=u*(3-2*u); v*=v*(3-2*v)
+ return mix(mix(values[i+k],values[j+k],u),mix(values[i+l],values[j+l],u),v)
+}
+function erosion(){
+ const height=new Float32Array(256*256), texels=new Uint8ClampedArray(256*256*4)
+ for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+  const u=x/16+field(x/32,y/32,7)*.57, v=y/16
+  height[y*256+x]=1-abs(field(u,v,15))-.55*abs(field(u*2,v*2,31))
+    -.27*abs(field(u*4,v*4,63))-.135*abs(field(u*8,v*8,127))
+ }
+ for(let k=0;k<height.length;k++){
+  const x=k&255
+  texels[4*k]=128+375*(height[x?k-1:k+255]-height[x===255?k-255:k+1])
+  texels[4*k+1]=128+375*(height[(k-256)&65535]-height[(k+256)&65535])
+  texels[4*k+2]=87+138*height[k]
+  texels[4*k+3]=128+128*values[k]
+ }
+ return new Uint8Array(texels.buffer)
+}
+let scratches
+function material(name){
+ const dry=name==='inlet'||name==='shore', storm=name==='rainbow'
+ const texture=new T.DataTexture(scratches??=erosion(),256,256)
+ texture.wrapS=texture.wrapT=T.RepeatWrapping
+ texture.minFilter=T.LinearMipmapLinearFilter
+ texture.magFilter=T.LinearFilter
+ texture.generateMipmaps=true;texture.needsUpdate=true
+ const mat=new T.ShaderMaterial({
+  uniforms:{
+   detail:{value:texture},
+   snowline:{value:({lake:88,glacier:124,pass:139,forest:151})[name]??400},
+   lakeside:{value:name==='lake'?1:0},
+   shade:{value:new T.Color(storm?0x20364a:dry?0x67595b:0x172d47)},
+   sunlight:{value:new T.Color(dry?0xdaa075:0x8d96a6)},
+   mist:{value:new T.Color(storm?0x405869:dry?0xc3d0d5:0x9fc7eb)},
+   pasture:{value:new T.Color(dry?0xc8a155:name==='lake'?0x697f65:0x92a458)}
+  },
+  vertexShader:`
+   attribute float shadow;
+   varying vec3 world, slope;
+   varying float sunlightAccess;
+   varying vec2 face;
+   void main(){
+    world=position;
+    slope=normal;
+    face=uv;
+    sunlightAccess=shadow;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+   }`,
+  fragmentShader:`
+   uniform sampler2D detail;
+   uniform vec3 shade,sunlight,mist,pasture;
+   uniform float snowline,lakeside;
+   varying vec3 world,slope;
+   varying vec2 face;
+   varying float sunlightAccess;
+   void main(){
+    float y=world.y;
+    float range=face.y; // relative distance: 0 foothills, 1 summit range
+    vec2 p=vec2(face.x, y*.72+length(world.xz)*.55);
+    vec4 a=texture2D(detail,vec2(p.x+.24*p.y,p.y*.83)/88.);
+    vec4 b=texture2D(detail,vec2(p.x-.39*p.y,p.y*.84)/32.);
+    vec4 c=texture2D(detail,vec2(p.x+.83*p.y,p.y*1.13)/12.);
+    vec3 stone=(a.xyz-.5)+.62*(b.xyz-.5)+.39*(c.xyz-.5);
+    vec3 t=normalize(vec3(-world.z,0.,world.x));
+    vec3 n=normalize(slope);
+    float crag=1.25-smoothstep(.4,.96,n.y);
+    float grit=stone.z+.16*(c.a-.5);
+    vec3 normal=normalize(n+(.12+.44*crag)*(t*stone.x+vec3(0.,stone.y,0.)));
+    vec3 light=normalize(t+vec3(.07,.57,.1));
+    float exposure=dot(normal,light);
+    float sun=(smoothstep(.1,.72,exposure)*.55+max(0.,exposure)*.45)*(.12+.88*sunlightAccess);
+    float alpine=smoothstep(32.,96.,y+grit*32.);
+    float grass=(1.-alpine)*smoothstep(.52,.91,normal.y+.19*grit)*(1.-.68*range);
+    vec3 rock=mix(shade,sunlight,sun);
+    vec3 turf=mix(shade*.67,pasture,sun);
+    vec3 ground=mix(rock,turf,grass);
+    float bedding=sin(.84*y+p.x*.4+grit*5.);
+    ground*=.92+.56*grit+.09*bedding*crag;
+    ground+=vec3(.03,.038,.047)*(stone.z+.23*stone.x+.27)*range;
+    float strand=lakeside*(1.-smoothstep(-.4,.51,y+grit*2.43+a.z*.64));
+    ground=mix(ground,vec3(.33,.32,.25),strand);
+    // Steep faces shed the summer snow. Concave streaks and gentler
+    // shoulders retain it down to the tongues between the rock buttresses.
+    float retention=y-snowline+129.*(normal.y-.61)-grit*61.+(a.a-.5)*14.-96.*(1.-range);
+    float snow=smoothstep(-6.,7.,retention);
+    vec3 ice=mix(vec3(.205,.35,.585),vec3(1.07,1.05,1.),sun);
+    vec3 color=mix(ground,ice*(1.+grit*.11),snow);
+    float foot=1.-smoothstep(0.,112.,y+12.*grit);
+    float air=.04+.147*range+(.05+.18*range)*foot;
+    color=mix(color,mist,air*(1.-.47*snow));
+    if(lakeside>.5){
+     float veil=.042+.128*range+.415*exp(-max(y,0.)*.03);
+     // The main range is cut by narrow runnels. Lower spurs overlap it
+     // obliquely, with broad grazing slopes and a pale strip of shingle.
+     float ribX=face.x+.33*y+4.1*stone.z;
+     vec4 gouge=texture2D(detail,vec2(ribX,y*.31)/61.);
+     float cut=gouge.b-.5;
+     float shoulder=smoothstep(.12,.79,exposure+cut*.47)*(.15+.85*sunlightAccess);
+     if(range<.9){
+      vec3 farHill=mix(vec3(.024,.066,.133),vec3(.263,.316,.335),shoulder);
+      vec3 nearHill=mix(vec3(.016,.064,.078),vec3(.195,.294,.133),shoulder);
+      color=mix(nearHill,farHill,range*1.6)*(.975+.19*cut+.2*grit);
+      color=mix(color,vec3(.5,.448,.34),.71*(1.-smoothstep(-.3,1.24,y+cut)));
+     }
+     if(range>.9){
+      // Wind scours the exposed shoulder, leaving snow in the lateral couloirs.
+      float ribs=texture2D(detail,vec2(face.x+.52*y,y*.38)/41.).b;
+      float shelf=.48*grit+.32*(ribs-.45)+.20*(b.b-.42);
+      float couloir=smoothstep(.12,.38,cut)*smoothstep(38.,111.,y);
+      float snowPack=y-89.+(n.y-.54)*123.-shelf*86.+stone.y*16.+couloir*53.;
+      snowPack-=28.*smoothstep(.42,.83,abs(gouge.r-.5)+abs(stone.x)*.54);
+      float streak=texture2D(detail,vec2(face.x+.31*y+.17*grit,y*.22)/19.).b;
+      float sheet=smoothstep(-5.,5.,snowPack+19.*(streak-.45));
+      float side=smoothstep(-.18,.74,exposure+.17*grit+.2*cut)*(.07+.93*sunlightAccess);
+      float occlusion=clamp(.87+.24*cut+.18*grit,.56,1.);
+      float glow=pow(max(.0,side),3.);
+      vec3 blueIce=mix(vec3(.183,.298,.496),vec3(1.03,.975,.881),side);
+      vec3 slate=mix(vec3(.018,.036,.078),vec3(.28,.229,.199),side);
+      color=mix(slate*occlusion,blueIce*(.935+.114*shelf),sheet);
+      color+=vec3(.116,.073,.034)*glow*sheet;
+      color*=.97+.19*cut+.065*bedding*crag;
+      snow=sheet;
+     }
+     vec3 blue=mix(vec3(.05,.176,.271),vec3(.322,.516,.742),range);
+     color=mix(color,blue,veil*(1.-snow*.83));
+     float fogStrip=exp(-abs(y-8.-a.z*6.)*.104);
+     float cloudCover=texture2D(detail,vec2(face.x*.48,y)/415.).z;
+     float veilBank=smoothstep(.28,.78,cloudCover);
+     float passMist=exp(-abs(y-32.-17.*cloudCover)*.075)*veilBank;
+     color=mix(color,vec3(.72,.818,.96),.36*passMist*range);
+     color*=.91+.14*veilBank;
+     if(range<.2){
+      float woodland=smoothstep(.41,.68,a.b+.28*cut+.23*(1.-sun))*
+                      (1.-smoothstep(9.,18.,y+12.*grit));
+      color=mix(color,vec3(.018,.074,.099)+vec3(.036,.051,.029)*b.b,.74*woodland);
+     }
+     color+=vec3(.14,.162,.18)*fogStrip*range;
+     color+=vec3(.119,.133,.122)*exp(-abs(y)*.52);
+    }
+    gl_FragColor=vec4(color,1.);
+    #include <colorspace_fragment>
+   }`
+ })
+ // Use the same disposal path as all other scene textures.
+ mat.map=texture
+ return mat
+}
+
+// Allocate the exact grid once. All three passes fit 16-bit indices.
+function grid(n,m){
+ const g=new T.BufferGeometry(),count=(n+1)*(m+1)
+ const indices=new Uint16Array(n*m*6)
+ let t=0
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++){
+  const a=j*(n+1)+i,b=a+n+1
+  indices[t++]=a;indices[t++]=b;indices[t++]=a+1
+  indices[t++]=b;indices[t++]=b+1;indices[t++]=a+1
+ }
+ g.setIndex(new T.BufferAttribute(indices,1))
+ g.setAttribute('position',new T.BufferAttribute(new Float32Array(count*3),3))
+ g.setAttribute('uv',new T.BufferAttribute(new Float32Array(count*2),2))
+ return g
+}
+
+export function addPeaks(scene,name,mobile){
+ const skyline=skylines[name]
+ if(!skyline)return
+ const mat=material(name)
+ const steppe=name==='rainbow', plain=name==='shore', ice=name==='glacier',inlet=name==='inlet'
+ const width=(mobile ? .58 : 1)*(inlet ? .74 : 1)
+ const tiers=steppe||plain?1:3
+ for(let layer=0;layer<tiers;layer++){
+  const radius=[755,482,334][layer],depth=[224,148,102][layer]
+  const n=name==='lake'&&layer===0?Math.floor(1990*width):floor((steppe||plain?600:[1580,816,506][layer])*width)
+  const m=name==='lake'&&layer===0?Math.floor(31*width):floor((steppe||plain?9:[26,16,10][layer])*width)
+  const g=grid(n,m),{position:p,uv}=g.attributes
+  const shadow=new Float32Array(p.count)
+  for(let i=0;i<=n;i++){
+   // Concentrate Sayram vertices within the arc actually visible to the
+   // drive, the lower meadow view, and the reflection camera.
+   const angle=name==='lake' ? -2.42+3.63*i/n : 4.8*(i/n-.5),dx=sin(angle),dz=-cos(angle)
+   const x=angle*radius, s=x/68+17*layer
+   const drift=field(s*.53,4.1)*61+field(s*2.5,11.6)*12
+   let summit
+   if(layer>0){
+    summit=(layer===1?62:23)*(1+.35*field(s*.69,16)+.51*sin(s*.68+layer*1.34))
+    if(ice)summit*=.22+1.21*T.MathUtils.smoothstep(abs(angle+.115),.04,.44)
+    if(name==='lake'){
+     const shoulder=.5+.5*sin(4.3*angle-.55*layer)
+     summit=layer===1 ? 14+shoulder*35+10*field(s*.54,22) : 5+13*(1-shoulder)+5*field(s*.51,11)
+    }
+    if(inlet)summit*=.34
+   }
+   // Offset the ribs as they descend. Successive ranges lean in opposite
+   // directions so the spurs overlap instead of forming parallel walls.
+   const lean=layer===0 ? -.19+.073*field(s*.57,12) : layer===1 ? .22 : -.15
+   const spread=.61*field(s*.72,22)
+   for(let k=0;k<=m;k++){
+    const v=k/m, d=radius-depth*v+drift*(1-v)
+    const a=angle+lean*v
+    if(layer===0){
+     let j=0
+     while(j<skyline.length-4&&a>skyline[j+2])j+=2
+     summit=mix(skyline[j+1],skyline[j+3],(a-skyline[j])/(skyline[j+2]-skyline[j]))
+    }
+    const relief=Math.min(summit*(inlet ? .2 : .39),layer===0 ? 54 : layer===1 ? 27 : 9)
+    let u=s+lean*v*radius/68+spread*v+.3*field(s*1.3,v*3.1)
+    if(name==='lake'&&layer===0)u+=v*(.62*field(s*.63,9.3)+.16*field(s*3.9,v*3.7))
+    let ridge=0
+    for(let f=1,h=1;f<=8;f*=2,h*=.56)
+     ridge+=h*(.31-abs(field(u*f,16+v*f*2.8)))
+    let crown=summit+relief*ridge
+    if(name==='lake'&&layer===0){
+     const flute=Math.abs(field(7*u+field(u*2,v*5),v*4.1))
+     const groove=field(u*17+flute,v*9)
+     const ribs=T.MathUtils.smoothstep(v,.026,.28)
+     crown=summit+relief*(ridge*(.52+.25*ribs)+(.04+.22*ribs)*(.45-flute)+.051*groove)
+    }
+    const height=crown*(1-v)*(name==='lake'&&layer===0?.921:1)-v*18
+    const index=i+k*(n+1)
+    p.setXYZ(index,d*dx,height,d*dz)
+    uv.setXY(index,x,1-layer*.5)
+   }
+  }
+  // Trace a raking light from camera right across the ribs. Baking this
+  // into the mesh keeps tiny distant shadows out of the road's shadow map.
+  for(let k=0;k<=m;k++){
+   const delta=(radius-depth*k/m)*(name==='lake'?3.63*.52:4.8*.57)/n
+   let horizon=-Infinity
+   for(let i=n;i>=0;i--){
+    const index=i+k*(n+1),y=p.getY(index)
+    horizon=Math.max(y,horizon-delta)
+    shadow[index]=1-T.MathUtils.smoothstep(horizon-y,0,8)
+   }
+  }
+  g.setAttribute('shadow',new T.BufferAttribute(shadow,1))
+  g.computeVertexNormals()
+  const mesh=new T.Mesh(g,mat)
+  mesh.layers.enable(1)
+  scene.add(mesh)
+ }
+}

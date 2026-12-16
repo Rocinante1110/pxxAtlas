@@ -11,6 +11,9 @@ export function installRouteOverview(trigger: HTMLButtonElement, stages: Chapter
   requiredElement(dialog, '.eyebrow').textContent = dates;
   let destination: string | null = null;
   const list = requiredElement(dialog, 'ol');
+  const memories: Record<string, string> = {
+    sayram: '果子沟大桥', xiata: '双彩虹', kurdening: '马队与修车', duku: '翻越天山', 'bosten-area': '车队合照'
+  };
   stages.forEach(stage => {
     const chapter = navigation.find(c => c.id === stage.id || c.mapStops?.some(stop => stop.id === stage.id));
     if (!chapter) return;
@@ -22,12 +25,48 @@ export function installRouteOverview(trigger: HTMLButtonElement, stages: Chapter
       destination = destinationId ? `photo-${destinationId}` : chapter.id;
       dialog.close();
     });
+    if (memories[stage.id]) button.dataset.memory = memories[stage.id];
     item.append(button); list.append(item);
   });
   document.body.append(dialog);
   const svg = requiredElement<SVGSVGElement>(dialog, 'svg');
   const fallback = requiredElement<HTMLElement>(dialog, '.overview-fallback');
   const map = new StoryMap(svg, fallback, stages, true);
+  const tools = document.createElement('div');
+  tools.className = 'overview-tools';
+  requiredElement(dialog, '.overview-map').append(tools);
+  let zoom = 1, x = 0, y = 0;
+  let drag: {x:number; y:number} | null = null;
+  const apply = (factor: number) => {
+    zoom = Math.max(1, Math.min(4, factor));
+    const bound = (v: number, size: number) => Math.sign(v) * Math.min(Math.abs(v), size * (zoom - 1) / 2);
+    x = bound(x, svg.clientWidth);
+    y = bound(y, svg.clientHeight);
+    svg.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + zoom + ')';
+  };
+  ['放大', '复位', '缩小'].forEach((label, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.onclick = () => apply(i === 1 ? 1 : zoom * (i ? .8 : 1.25));
+    tools.append(button);
+  });
+  svg.addEventListener('wheel', event => {
+    event.preventDefault();
+    apply(zoom * Math.exp(-event.deltaY * .0015));
+  }, { passive: false });
+  svg.onpointerdown = event => {
+    if (zoom <= 1) return;
+    drag = {x:event.clientX-x, y:event.clientY-y};
+    svg.setPointerCapture(event.pointerId);
+  };
+  svg.onpointermove = event => {
+    if (!drag) return;
+    x = event.clientX - drag.x;
+    y = event.clientY - drag.y;
+    apply(zoom);
+  };
+  svg.onlostpointercapture = () => { drag = null; };
   let loaded = false;
   let overflow = '';
   let readingY = 0;
@@ -38,7 +77,7 @@ export function installRouteOverview(trigger: HTMLButtonElement, stages: Chapter
     destination = null;
     overflow = document.body.style.overflow; readingY = scrollY;
     document.body.style.overflow = 'hidden';
-    dialog.showModal(); map.resize();
+    dialog.showModal(); map.resize(); apply(1);
     if (!loaded) { loaded = true; void map.load(); }
   });
   requiredElement(dialog, '.route-close').addEventListener('click', () => dialog.close());

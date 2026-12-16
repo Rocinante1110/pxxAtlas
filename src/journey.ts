@@ -53,6 +53,20 @@ export function mapStageBounds(bounds: ReadingBounds[], indices: number[]) {
   return stages;
 }
 export const bounded = (value: number) => Math.min(1, Math.max(0, value));
+/** Side-by-side photos share vertical space. Give each camera shot a contiguous
+ * interval without changing the bounds used for captions or route markers. */
+export function sequenceOverlap(bounds: ReadingBounds[], first: number, count: number) {
+  const photos = bounds.slice(first, first + count);
+  if (first < 0 || photos.length !== count || !photos.some((photo, i) =>
+    i > 0 && photo.top < photos[i - 1].top + photos[i - 1].height - 1)) return bounds;
+  const top = Math.min(...photos.map(p => p.top));
+  const bottom = Math.max(...photos.map(p => p.top + p.height));
+  if (bottom <= top) return bounds;
+  const height = (bottom - top) / count;
+  const result = bounds.slice();
+  photos.forEach((_, i) => { result[first + i] = { top: top + height * i, height }; });
+  return result;
+}
 /** Reading follows actual document positions, including images with different aspect ratios. */
 export function readingPosition(bounds: ReadingBounds[], readingY: number) {
   if (!bounds.length) return { index: 0, local: 0 };

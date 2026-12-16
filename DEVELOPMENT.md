@@ -1,5 +1,41 @@
 # Demo 开发方案
 
+## 2026-12-16 青绿水墨地图
+
+[山谷](design/v2/screens/ink-9-0.42.jpg) · [天山](design/v2/screens/ink-9-0.65.jpg) · [赛里木湖](design/v2/screens/ink-9-0.125.jpg)
+
+地图采用 2.5D 设色。relief.webp 的 RGB 三通道分别表示坡面受光、谷地和水域，供 world/folio.js 着色。脚本和渲染代码须配套更新。下方 atlas 系列为前版截图。
+
+## 2026-12-16 连续地形画册和赛里木湖
+
+D 原画只供美术对照。已撤回 12 月 15 日叠加原画远景的实现。区域地图由一张地形网格生成，视点移动时地形、树林、路线、车辆和地点共用透视相机。暖纸、青绿设色、干湿墨色和山间雾气由着色器绘制。高程经过平滑和局部夸张，不再显示等高线或规则排线。为呈现山谷纵深，画面朝向随区段变化，地形起伏有夸张。路线经过插值，不能用于导航。
+
+- [全幅地图](design/v2/screens/atlas-sheet.jpg) 和 [另一处视点](design/v2/screens/atlas-sheet-valley.jpg) 可用来核对山脊与纸色。旧版 ridge 系列截图只保留作历史对照。
+- [赛里木湖花坡](design/v2/screens/atlas-flowers.jpg) 和 [公路](design/v2/screens/atlas-bend.jpg) 使用滚动联动的三维近景。雪脊和沟槽有独立轮廓，坡度和遮光决定雪面保留。共享远山倒影，近水采用与视角相关的反射，花丛由两套实例网格生成。云杉岬角、花群与营地均属美术演绎。
+- 参考[新华网初夏花期影像](https://www.news.cn/ci/20250605/697f800e875642c58a917cfa26638844/c.html)和[景区图文](https://www.news.cn/ci/20260319/213cf60f2ec041d6b36f75fc393ebb54/c.html)。没有将网上的照片用作背景或贴图。
+- 开发参考 [CloudAI-X](https://github.com/CloudAI-X/threejs-skills/tree/0e181866f095b5f06d005133876e926515390d95/skills) 的几何、灯光、材质、着色器和性能文档，以及 [Three.js Director](https://github.com/wolffe/three.js-skills/blob/b4ad4ad9a7e2f7958f3ef9ba8b3f39ebf0939ff6/skills/orchestration/threejs-director/SKILL.md) 的场景组织顺序。保留项目的 Three.js r160 和 WebGL，无新增运行时依赖。
+- Chrome 1440×900 和 390×844 模拟视口检查了正反跳转、场景回切、湖面动态和二维回退。35 项测试、lint 和构建通过。真机长时性能待测。
+
+## 2026-12-15 景区美术与整页联调
+
+正式阅读页已接入七组近景。[桌面与竖屏实测截图](design/v2/screens/)保留本地验收结果，未发布。山体依据实拍设计轮廓与雪线，特克斯湖保留 OSM 岸线。近景是艺术化重建。
+
+- `world/peaks.js` 绘制山脊与积雪，`air.js` 负责云层，`lakes.js` 在入场时单独渲染山和天空供水面采样。环湖公路转向 P061 的紫花草坡和天幕。
+- `conifers.js` 和 `groundcover.js` 管理分级云杉、河床、野花，`pass.js` 管理独库山谷和红岩。八人马队在 `saddle.js` 中按照片塑形，仍使用程序化网格与步态。
+- 桌面三联图的相机进度连续分配，竖屏上方保留景区视野。Chrome 桌面与窄屏检查了照片直达、跳章、返回和二维回退。窄屏冷启动时 P061 位置仍有偏移，尚未做真机性能验收。
+
+## V2 开发入口（2026-12-14）
+
+本地试读已接入主页面，参见[分阶段交付目标](design/v2/README.md#开发顺序)。独立 Demo 保留为历史参考。
+
+- `src/world.ts` 复用照片段落进度与地图进度。接近行程时动态导入 `world/index.js`，按需加载近景。用 `?flat`、系统减少动态效果、WebGL 不可用或渲染失败回退至原 SVG。
+- `scripts/bake-relief.py` 从本地 7 级地形缓存与站内水系生成 `world/relief.bin` 和 `world/relief.webp`。构建直接读取成品。Three.js r160 许可在 public/licenses。区域地图为示意，不能用于导航。
+- `world/landscape.js` 调度环湖、夏塔河谷、双虹、特克斯湖、林间马队、独库、博斯腾湖。复用 `grove.js` 的环境和 `graphite.js` 的车辆。`saddle.js` 按 H1–H3 配置衣着、鞍垫与慢步。照片仍为原有选片。
+- 当前为阶段 02–09 首轮联调。特克斯湖已根据 OSM 岸线生成近景（scripts/bake-inlet.py），水岸以外的地貌为示意。飞机为示意，人物、步态、双虹和山路为艺术化演绎。马背影子、拍照者影子目前由摄影承担，尚未做成独立三维镜头。完整路线沿用二维总览并增加缩放拖动与记忆提示。
+- 阶段 10 尚需真机帧率、内存、触屏及长程回归。自动化测试不代替 GPU 画面验收。Three.js 所在异步包略超 500 kB，首屏按需加载，不调高构建警告阈值。
+
+[场景表](design/v2/SCENES.md)定义制作边界，[镜头与设备](design/v2/EXPERIENCE.md)定义验证条件。下文保留首版实现与测试历史，不能作为 V2 验收证据。
+
 ## 2026-10-10 阅读节奏、南疆地图分站与大图查看
 
 - JourneyPhoto.presentation 可选 feature/compact/finale：双彩虹与两张立体草原横图扩大，结尾合照强调；路牌、美食、路边插曲收紧段落。完整照片仍按 contain 显示，未生成或修改影像。桌面重点段落伸到正文宽度110%，右侧地图控件仍独立；手机使用小边距重点图。

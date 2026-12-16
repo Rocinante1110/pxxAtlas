@@ -1,7 +1,24 @@
 import { describe, it, expect } from 'vitest';
-import { readingPosition, cameraProgress, stageProgress, canonicalChapterId, mapReadingStages, photoMapStage, mapStageBounds } from './journey';
+import { readingPosition, sequenceOverlap, cameraProgress, stageProgress, canonicalChapterId, mapReadingStages, photoMapStage, mapStageBounds } from './journey';
 import journeyData from '../public/data/journey.json';
 import type { Journey } from './journey';
+
+describe('Sayram photo group', () => {
+  it('keeps the road and lake shots reachable in both directions across overlapping columns', () => {
+    const raw = [{top: 10, height: 90}, {top: 100, height: 120},
+      {top: 105, height: 290}, {top: 230, height: 170}, {top: 400, height: 500}];
+    const shots = sequenceOverlap(raw, 1, 3);
+    expect([100, 200, 300, 400, 350, 250, 150].map(y => readingPosition(shots, y).index))
+      .toEqual([1, 2, 3, 4, 3, 2, 1]);
+    expect(raw[2].height).toBe(290);
+    expect(readingPosition(shots, 299.99).local).toBeCloseTo(1);
+  });
+  it('keeps individual mobile heights and skips missing groups', () => {
+    const raw = [{top: 100, height: 240}, {top: 340, height: 620}, {top: 980, height: 300}];
+    expect(sequenceOverlap(raw, 0, 3)).toBe(raw);
+    expect(sequenceOverlap(raw, -1, 0)).toBe(raw);
+  });
+});
 
 describe('destination stops within one chapter', () => {
   const chapters = (journeyData as unknown as Journey).chapters;

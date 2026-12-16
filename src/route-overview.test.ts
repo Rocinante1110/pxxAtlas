@@ -32,3 +32,16 @@ it('jumps to a selected chapter instead of restoring the old reading position', 
   expect(document.activeElement).toBe(target.querySelector('h2'));
   expect(requiredElement<HTMLDialogElement>(document, 'dialog').open).toBe(false);
 });
+
+it('limits zoom and resets the overview independently of the journey', () => {
+  const opener = requiredElement<HTMLButtonElement>(document, '#open');
+  installRouteOverview(opener, chapters, chapters, '2026');
+  opener.click();
+  const svg = requiredElement<SVGSVGElement>(document, '.overview-map svg');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.overview-tools button');
+  for (let i = 0; i < 10; i++) buttons[0].click();
+  expect(svg.style.transform).toContain('scale(4)');
+  buttons[1].click();
+  expect(svg.style.transform).toContain('scale(1)');
+  requiredElement<HTMLDialogElement>(document, 'dialog').close();
+});
