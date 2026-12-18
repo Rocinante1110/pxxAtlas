@@ -26,7 +26,7 @@
 
 ### 按对象定位
 
-- 天空与远山见 `world/air.js`、`peaks.js`。地表与植被见 `groundcover.js`、`habitat.js`、`conifers.js`、`flax.js`。
+- 天空与远山见 `world/air.js`、`peaks.js`。五处雪山由 `scripts/blender/export_snow.py` 生成，`habitat.js` 按景点异步接入。保留程序化远脊作为背景和加载回退，赛里木湖峰群就绪后刷新一次倒影。库尔德宁的 `windfall.js` 生成倒木网格和溪面接触范围，供 `grove.js` 与 `groundcover.js` 绘制水影和泡沫。地表与植被见 `groundcover.js`、`habitat.js`、`conifers.js`、`flax.js`。
 - 水面与湖湾见 `lakes.js`、`inlet.js`。赛里木湖离场天气见 `departure.js`，特克斯湖见 `tekes.js`，喀拉峻见 `kalajun.js`，独库见 `pass.js`。
 - 车辆见 `graphite.js`，骑手和马匹见 `saddle.js`。区分程序化模型和实际加载的 GLB，以资产注册表为准。
 - Three.js 使用仓库内的 `world/three.js`，升级时同步核对 `world/addons/`、着色器插入点及第三方许可。

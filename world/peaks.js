@@ -76,10 +76,13 @@ function material(name){
   },
   vertexShader:`
    attribute float shadow;
+   attribute vec4 iceField;
    varying vec3 world, slope;
+   varying vec4 fields;
    varying float sunlightAccess;
    varying vec2 face;
    void main(){
+    fields=iceField;
     world=position;
     slope=normal;
     face=uv;
@@ -92,6 +95,7 @@ function material(name){
    uniform float snowline,lakeside,glacier,sediment;
    varying vec3 world,slope;
    varying vec2 face;
+   varying vec4 fields;
    varying float sunlightAccess;
    void main(){
     float y=world.y;
@@ -135,6 +139,30 @@ function material(name){
     ground*=1.+talus*(.24*(catchment-.5)+.16*grit+.14*sediment*seam);
     ground*=mix(.74,1.,sunlightAccess)*(.86+.14*sun+.07*range);
     ground=mix(ground,ground*vec3(.71,.91,1.14),glacier*(1.-sun)*range);
+    // A++: height in the source sculpt, locally retained snow, and ice stream strength.
+    if(fields.z==0. && range>.9 && snowline<200.){
+     snow=max(snow,smoothstep(.36,.94,y/snowline+.25*grit+.14*gully)*smoothstep(.06,.61,normal.y+.18));
+    }
+    if(fields.z>0.){
+     float h=y*fields.z;
+     float drift=fields.x;
+     snow=mix(snow,smoothstep(.23,.78,fields.w+grit*.37),.71);
+     float bank=smoothstep(30.,100.,h+22.*drift+16.*gully);
+     float cliff=smoothstep(.34,.79,1.-normal.y-.22*drift+.21*abs(stone.x));
+     float runnel=smoothstep(.24,.73,catchment+.17*stone.z+.19*drift);
+     float cover=bank*(.92+.29*runnel+.22*drift-.78*cliff)+.25*fields.w+.24*grit;
+     snow=max(snow,smoothstep(.25,.82,cover)*smoothstep(22.,61.,h));
+     vec3 shadeSnow=mix(vec3(.123,.215,.372),vec3(.29,.443,.638),clamp(normal.y*.65+.17*runnel,0.,1.));
+     ice=mix(shadeSnow,vec3(1.18,1.12,1.02),sun)*(.91+.09*sunlightAccess+.054*grit);
+     ground+=vec3(.042,.055,.079)*(.45+.55*drift)*(1.-sun);
+     // Broken transverse crevasses with a bright lip, confined to the carved beds.
+     float flow=smoothstep(.05,.82,fields.y)*smoothstep(22.,54.,h);
+     float phase=-.67*world.z+2.*fields.y+3.*stone.x+.85*sin(.21*face.x);
+     float width=max(.08,fwidth(phase));
+     float fissure=smoothstep(.68,.99,cos(phase))*(1.-smoothstep(.8,3.,width));
+     ice*=1.+flow*(vec3(-.11,-.04,.01)+.075*sin(phase)-vec3(.42,.34,.26)*fissure);
+     snow=max(snow,flow);
+    }
     vec3 color=mix(ground,ice*(1.+grit*.11),snow);
     float foot=1.-smoothstep(0.,98.,y+22.*grit+12.*catchment);
     float air=.031+.103*range+(.061+.22*range)*foot;
@@ -154,7 +182,7 @@ function material(name){
       color=mix(nearHill,farHill,range*1.6)*(.975+.19*cut+.2*grit);
       color=mix(color,vec3(.5,.448,.34),.71*(1.-smoothstep(-.3,1.24,y+cut)));
      }
-     if(range>.9){
+     if(range>.9 && fields.z==0.){
       // Wind scours the exposed shoulder, leaving snow in the lateral couloirs.
       float ribs=texture2D(detail,vec2(face.x+.52*y,y*.38)/41.).b;
       float shelf=.48*grit+.32*(ribs-.45)+.20*(b.b-.42);
@@ -171,7 +199,8 @@ function material(name){
       color=mix(slate*occlusion,blueIce*(.935+.114*shelf),sheet);
       color+=vec3(.116,.073,.034)*glow*sheet;
       color*=.97+.19*cut+.065*bedding*crag;
-      snow=sheet;
+      color=mix(color,ice,.68*snow*(1.-sheet));
+      snow=max(snow,sheet);
      }
      vec3 blue=mix(vec3(.05,.176,.271),vec3(.322,.516,.742),range);
      color=mix(color,blue,veil*(1.-snow*.83));
@@ -299,6 +328,7 @@ export function addPeaks(scene,name,mobile){
   g.setAttribute('shadow',new T.BufferAttribute(shadow,1))
   g.computeVertexNormals()
   const mesh=new T.Mesh(g,mat)
+  g.setAttribute('iceField',new T.BufferAttribute(new Float32Array(p.count*4),4))
   if(layer===0)mesh.name="Summit"
   mesh.layers.enable(1)
   scene.add(mesh)
@@ -307,14 +337,19 @@ export function addPeaks(scene,name,mobile){
 
 // The Blender massif sits between the sky range and the two valley flanks.
 // Project the same rock and snow shader onto it so spurs meet the existing range.
-export function mountainFace(scene,g){
+export function mountainFace(scene,g,relief=1){
  const p=g.attributes.position,uv=new Float32Array(p.count*2)
  const shadow=new Float32Array(p.count)
- const grid=new Float32Array(331*161).fill(-100)
+ const fields=new Float32Array(p.count*4)
+ const grid=new Float32Array(331*180).fill(-100)
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
   const col=Math.round((x+330)/2),row=Math.round((-z-300)/2)
-  if(row>=0&&row<161)grid[row*331+col]=Math.max(grid[row*331+col],y)
+  if(row>=0&&row<180)grid[row*331+col]=Math.max(grid[row*331+col],y)
+  fields[i*4]=g.attributes.uv.getX(i)
+  fields[i*4+1]=g.attributes.uv.getY(i)
+  fields[i*4+2]=1/relief
+  fields[i*4+3]=g.attributes.color.getX(i)
   uv[i*2]=x;uv[i*2+1]=1
  }
  for(let i=0;i<p.count;i++){
@@ -328,6 +363,13 @@ export function mountainFace(scene,g){
  }
  g.setAttribute('uv',new T.BufferAttribute(uv,2))
  g.setAttribute('shadow',new T.BufferAttribute(shadow,1))
- const mesh=new T.Mesh(g,scene.getObjectByName('Summit').material)
- mesh.name='Muzart';mesh.layers.enable(1);scene.add(mesh)
+ g.setAttribute('iceField',new T.BufferAttribute(fields,4))
+ const summit=scene.getObjectByName('Summit')
+ const mesh=new T.Mesh(g,summit.material)
+ if(scene.name==='lake'){
+  mesh.rotation.y=.91
+  scene.userData.refreshSummits=true
+ }
+ if(scene.name!=='glacier')summit.scale.y=.76
+ mesh.name=scene.name&&scene.name!=='glacier'?'IceRange':'Muzart';mesh.layers.enable(1);scene.add(mesh)
 }

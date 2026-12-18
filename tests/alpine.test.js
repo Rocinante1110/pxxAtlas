@@ -26,12 +26,22 @@ describe('alpine model contracts',()=>{
    expect(mid.attributes.color.count).toBe(mid.attributes.position.count)
   }
  })
- it('drapes the common summit material over the Xiata mesh',async()=>{
+ it.each(['xiata','sayram','forest','kalajun','pass'])('loads %s with snow and ice fields',async key=>{
   const scene=new T.Scene(),summit=new T.Mesh()
   summit.name='Summit';scene.add(summit)
-  const g=(await model('terrain/xiata.glb')).getObjectByName('Muzart').geometry
-  mountainFace(scene,g)
-  expect(scene.getObjectByName('Muzart').material).toBe(summit.material)
+  scene.name=key==='xiata'?'glacier':key==='sayram'?'lake':key
+  const {geometry:g,userData}=(await model('terrain/'+key+'.glb')).children[0]
+  expect(userData.relief).toBeGreaterThan(0)
+  mountainFace(scene,g,userData.relief)
+  const field=g.attributes.iceField
+  expect(field.count).toBe(g.attributes.position.count)
+  expect(field.array.every(Number.isFinite)).toBe(true)
+  for(const k of [0,1]){
+   expect(field.array.some((v,i)=>i%4===k&&v>.8)).toBe(true)
+   expect(field.array.some((v,i)=>i%4===k&&v<.01)).toBe(true)
+  }
+  expect(!!scene.userData.refreshSummits).toBe(key==='sayram')
+  expect(scene.getObjectByName(key==='xiata'?'Muzart':'IceRange').material).toBe(summit.material)
   expect(g.attributes.shadow.count).toBe(g.attributes.position.count)
   expect(g.attributes.shadow.array.every(x=>Number.isFinite(x)&&x>=0&&x<=1)).toBe(true)
  })

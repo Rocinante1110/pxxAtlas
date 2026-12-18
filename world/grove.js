@@ -1,3 +1,4 @@
+import {windfall} from './windfall.js'
 import {habitat} from './habitat.js'
 import {prairie,pasture,dressPrairie} from './kalajun.js'
 import {flax,camp} from './flax.js'
@@ -164,13 +165,14 @@ if(lake){
 for(const s of [-1,1])strip(road,.082,.084,0xffedca,3.38*s,1)
 }
 const pavement=scene.children.slice(lanes)
+const fieldAssets=habitat(scene,meadow,ground,name,mobile,{stream,road,coast})
+const tree=forest?windfall({stream,brook,surfaceY:fieldAssets.surfaceY,noise}):null
 if(forest||glacier)surface(glacier?80:42,860,(u,v)=>{
  const z=mix(-230,177,v),x=(glacier?river(z):stream(z))+(u-.5)*(glacier?30:10)
  const y=(glacier?.086:brook(z))+.036*(noise(x*.73,z*.93)-.5)
- return [x,y,z,new T.Color(clip((y-ground(x,z))*1.78),glacier?0:exp(-(((z-56.4)/.83)**2))+exp(-(((z-61.3)/.83)**2)),0)]
+ return [x,y,z,new T.Color(clip((y-ground(x,z))*1.78),glacier?0:exp(-(((z-56.4)/.83)**2))+exp(-(((z-61.3)/.83)**2)),tree?.contact(x,z)??0)]
 },creek(glacier,cloudTime))
 const dummy=new T.Object3D()
-const fieldAssets=habitat(scene,meadow,ground,name,mobile,{stream,road,coast})
 function batch(g,rows,shadow=true,mat=new T.MeshLambertMaterial({side:T.DoubleSide})){
  if(rows.length>300){
   const groups=new Map()
@@ -196,22 +198,7 @@ function instances(g,rows,shadow,mat){
 }
 const rails=[],understory=[]
 if(forest){
- // The fallen spruce in the crossing photograph spans the stream obliquely.
- const z=48,x=stream(z)
- const trunk=new T.CylinderGeometry(.15,.264,11,18,26)
- const p=trunk.attributes.position,colors=[]
- for(let i=0;i<p.count;i++){
-  const a=p.getX(i),b=p.getY(i),c=p.getZ(i)
-  const bark=noise(a*23+b*.17,c*23)
-  p.setXYZ(i,a*(.84+.38*bark)+.081*sin(.79*b),b,c+.053*sin(1.55*b))
-  const col=C(0x392e25).lerp(C(0xc3b094),.6*bark+.31*noise(b*2,c*.8))
-  colors.push(col.r,col.g,col.b)
- }
- trunk.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- trunk.computeVertexNormals()
- const log=new T.Mesh(trunk,new T.MeshStandardMaterial({vertexColors:true,roughness:.94}))
- log.position.set(x,level(z)+.43,z);log.rotation.set(0,-.29,1.55)
- log.castShadow=log.receiveShadow=true;scene.add(log)
+ scene.add(tree.log)
  const rapids=[]
  for(const sill of [55.4,60.5]){
   for(const a of [-2.2,-1.6,-1.05,.76,1.7,2.15]){

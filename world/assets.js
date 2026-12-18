@@ -6,6 +6,10 @@ const models={
  shingle:'rocks/sayram-shingle.glb',
  spruce:'vegetation/alpine.glb',
  massif:'terrain/xiata.glb',
+ sayram:'terrain/sayram.glb',
+ kalajun:'terrain/kalajun.glb',
+ forest:'terrain/forest.glb',
+ pass:'terrain/pass.glb',
  traveller:null
 }
 const bytes=new Map()

@@ -174,8 +174,13 @@ export function habitat(scene,meadow,ground,name,mobile,{stream,road,coast}){
   const ready=()=>{if(!scene.userData.disposed){scene.userData.dirty=true;invalidate()}}
   const warn=error=>console.warn('保留程序化近景',error)
   for(const key of Object.keys(swaps))if(swaps[key].length)upgrade(key).then(ready,warn)
-  if(name==='glacier')loadModel('massif').then(({scene:source})=>{
-   if(!scene.userData.disposed){mountainFace(scene,source.children[0].geometry);ready()}
+  const range={glacier:'massif',lake:'sayram',forest:'forest',pass:'pass',kalajun:'kalajun'}[name]
+  if(range)loadModel(range).then(({scene:source})=>{
+   const {geometry,material,userData}=source.children[0]
+   material.dispose()
+   if(scene.userData.disposed)return geometry.dispose()
+   mountainFace(scene,geometry,userData.relief)
+   ready()
   }).catch(warn)
  }
  return {decorate,settle,load,surfaceY,stamp}

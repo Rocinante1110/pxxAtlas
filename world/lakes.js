@@ -10,9 +10,9 @@ const seaLevel=-.78
 // The far terrain and clouds are stationary. Capture just their layer once,
 // and project each moving eye ray back onto a cylinder around the basin.
 // This avoids a second pass over the whole landscape on every scroll event.
-function mountainLight(scene,renderer,yaw){
+function mountainLight(scene,renderer,yaw,targetImage){
  const width=innerWidth<=850?640:1280
- const image=new T.WebGLRenderTarget(width,width/4)
+ const image=targetImage??new T.WebGLRenderTarget(width,width/4)
  const cam=new T.PerspectiveCamera(67,4,.5,1800)
  cam.layers.set(1)
  cam.position.y=seaLevel
@@ -126,6 +126,10 @@ export function lakeBasin(scene,r,name,coast,noise){
  const lake=new T.Mesh(surface,water)
  scene.add(lake)
  return (u,rain=0)=>{
+  if(scene.userData.refreshSummits){
+   mountainLight(scene,r,.76,horizon.image)
+   scene.userData.refreshSummits=false
+  }
   water.uniforms.rain.value=rain
   water.uniforms.phase.value=u*19
   water.uniforms.clock.value=performance.now()*.001

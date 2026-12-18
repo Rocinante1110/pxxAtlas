@@ -1,13 +1,12 @@
 """Run with Blender --background --factory-startup --python scripts/blender/export_alpine.py."""
 from pathlib import Path
-from math import sin, cos, pi, exp, hypot
+from math import sin, cos, pi, hypot
 from random import Random
 import bpy
-from mathutils import Vector, noise
+from mathutils import Vector
 
 root = Path(__file__).resolve().parents[2] / 'public/models'
 bpy.ops.wm.read_factory_settings(use_empty=True)
-noise.seed_set(39)
 rng = Random(9401)
 r = rng.random
 material = bpy.data.materials.new('Alpine')
@@ -124,31 +123,3 @@ for kind in range(2):
             faces.append((n,n+1,n+2,n+3))
     finish(f'Shrub_{kind}')
 save('vegetation/alpine.glb')
-
-# Xiata massif. Curved buttresses feed branching gullies and an inset
-# glacial trough. Front edge disappears under the existing valley shoulders.
-def N(x,y):
-    return noise.noise(Vector((x,y,2.723)),noise_basis='PERLIN_ORIGINAL')
-peaks=[(-285,130,104),(-214,151,101),(-144,159,79),(-109,126,62),
-       (-59,171,96),(-22,196,90),(30,158,91),(72,177,78),(125,138,91),(193,157,105),(260,133,102)]
-nx,ny=289,81
-for i in range(ny):
-    v=i/(ny-1)
-    for j in range(nx):
-        x=(j/(nx-1)-.5)*660
-        drift=x+18*v*sin(.026*x)+44*v+11*N(x/37,v*3)
-        crest=max(h*(1-.37*abs((drift-a)/w)**.78) for a,h,w in peaks)
-        fold=drift+12*N(drift*.016,3*v)+3*N(drift*.071,8*v)
-        channels=sum((.26-abs(N(fold*f/22,1.65*f*v)))/f**.82 for f in [1,2,4,8,16])
-        tongue=exp(-((drift+78-34*v)/(16+23*v))**2)
-        height=(crest+26*channels+3*N(x/6,v*26))*(1-v)**1.13-11*v
-        height-=tongue*44*sin(pi*v)**1.34
-        height+=sin(v*pi)*(13*N(x*.024+2*v,5*v)+7*N(x*.06-4*v,11*v))
-        height*=min(1,(330-abs(x))/58)
-        depth=565-207*v+18*N(x/82,v)+12*sin(x/34+v)+tongue*24
-        verts.append((x,depth,height))
-        if i and j:
-            k=i*nx+j
-            faces.append((k-nx-1,k-1,k,k-nx))
-finish('Muzart')
-save('terrain/xiata.glb')

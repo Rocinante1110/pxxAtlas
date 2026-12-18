@@ -62,9 +62,9 @@ export function creek(ice,time){
  mat.onBeforeCompile=shader=>{
   shader.uniforms.ice={value:ice?1:0}
   shader.uniforms.flowTime=time
-  shader.vertexShader='varying vec4 flow;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-   '#include <begin_vertex>\nflow=vec4(position.x,position.z,color.rg);')
-  shader.fragmentShader=field+'varying vec4 flow; uniform float ice,flowTime;\n'+shader.fragmentShader
+  shader.vertexShader='varying vec4 flow; varying float wood;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\nflow=vec4(position.x,position.z,color.rg);wood=color.b;')
+  shader.fragmentShader=field+'varying vec4 flow; varying float wood; uniform float ice,flowTime;\n'+shader.fragmentShader
    .replace('#include <color_fragment>',`
     float t=-flowTime*mix(.71,.44,ice);
     vec2 p=flow.xy;
@@ -79,10 +79,11 @@ export function creek(ice,time){
     float wave=.61*swell+.27*ripple+.12*crest;
     float foam=smoothstep(.68,.91,wave*.72+rapid*.41+.1*crest)*fade;
     foam=max(foam,flow.w*smoothstep(.18,.72,swell*.62+crest*.38));
+    foam=max(foam,wood*.79*smoothstep(.42,.77,wave+.19*crest));
     vec3 gravel=mix(vec3(.092,.076,.044),vec3(.33,.32,.233),valueNoise(p*9.));
     vec3 deep=mix(vec3(.007,.049,.038),vec3(.048,.154,.185),ice);
     vec3 edge=mix(gravel,vec3(.15,.32,.29),.29+.35*ice);
-    diffuseColor.rgb=mix(edge,deep,smoothstep(.02,.77,depth));
+    diffuseColor.rgb=mix(edge,deep,smoothstep(.02,.77,depth))*(1.-.61*wood);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.77,.865,.84),foam*(.94-.26*ice));
    `)
    .replace('#include <roughnessmap_fragment>',`
