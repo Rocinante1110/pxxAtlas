@@ -7,7 +7,8 @@ const color=c=>new T.Color(c)
 // Break up the large vertex colours with channels of runoff and fine gravel.
 // The ripples, scree and vegetation all use local coordinates and stay put
 // when the reader scrolls back up.
-export function earth(material,stony){
+export function earth(material,stony,cloudTime=null){
+ material.customProgramCacheKey=()=>cloudTime?"pasture":"terrain"
  material.onBeforeCompile=shader=>{
   shader.uniforms.stony={value:stony}
   shader.vertexShader='varying vec3 place;\n'+shader.vertexShader.replace('#include <begin_vertex>',
@@ -26,33 +27,86 @@ export function earth(material,stony){
    diffuseColor.rgb*=vec3(.97,1.,1.03)+patchy*.74+(sand-.5)*.18;
    diffuseColor.rgb*=1.+nearFade*((grass-.5)*(.23+.48*gravel)+
      (.32+.35*gravel)*(smoothstep(.71,.91,sand)-smoothstep(.64,.86,1.-sand)));
+   float stones=gravel*nearFade*smoothstep(.09,.47,abs(flecks-.51));
+   diffuseColor.rgb*=1.+stones*(.39*sin(67.*sand)+.16*sin(84.*flecks));
    diffuseColor.rgb*=1.-.27*(1.-smoothstep(.1,.55,valueNoise(point*.034+6.)));
   `)
+  if(cloudTime){
+   shader.uniforms.cloudTime=cloudTime
+   shader.fragmentShader='uniform float cloudTime;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+    vec2 skyUV=place.xz*vec2(.016,.024)+vec2(cloudTime*.009,0.);
+    float shadow=.74*valueNoise(skyUV)+.26*valueNoise(2.8*skyUV);
+    diffuseColor.rgb*=mix(vec3(.21,.29,.43),vec3(1.1,1.04,.88),smoothstep(.38,.59,shadow));
+    #include <roughnessmap_fragment>
+   `)
+  }
+  if(material.isMeshStandardMaterial){
+   shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+    #include <roughnessmap_fragment>
+    float dampShore=1.-smoothstep(-.68,.12,place.y);
+    roughnessFactor=clamp(.86+.19*patchy-.37*dampShore,.36,.98);
+   `).replace('#include <normal_fragment_maps>',`
+    #include <normal_fragment_maps>
+    vec2 grit=vec2(sand-.5,grass-.5)*nearFade;
+    normal=normalize(normal+mat3(viewMatrix)*vec3(grit.x,.0,grit.y)*.26);
+   `)
+  }
  }
 }
 
-export function creek(ice){
- const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+// Cross-stream coordinate and depth are sampled on the same bed as the banks.
+// Foam follows shallow shelves. Light comes from the scene probe and shadow map.
+export function creek(ice,time){
+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.18,
+  envMapIntensity:ice?.42:.52,side:T.DoubleSide})
  mat.onBeforeCompile=shader=>{
   shader.uniforms.ice={value:ice?1:0}
-  shader.vertexShader='varying vec3 place; varying vec2 riverUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-   '#include <begin_vertex>\nplace=position; riverUV=uv;')
-  shader.fragmentShader=field+'varying vec3 place; varying vec2 riverUV; uniform float ice;\n'+shader.fragmentShader
+  shader.uniforms.flowTime=time
+  shader.vertexShader='varying vec4 flow;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\nflow=vec4(position.x,position.z,color.rg);')
+  shader.fragmentShader=field+'varying vec4 flow; uniform float ice,flowTime;\n'+shader.fragmentShader
    .replace('#include <color_fragment>',`
-   #include <color_fragment>
-   vec2 xy=vec2(riverUV.x*7.,place.z);
-   float whirl=valueNoise(xy*1.74);
-   float ridges=valueNoise(xy*vec2(6.,2.)+whirl*1.5);
-   float sparkle=valueNoise(xy*vec2(14.,21.)+ridges);
-   float white=smoothstep(.63,.94,whirl*.46+sparkle*.25+ridges*.42);
-   vec3 melt=mix(vec3(.04,.206,.22),vec3(.22,.36,.38),ice);
-   diffuseColor.rgb=mix(melt,vec3(.84,.943,1.),white*.63+.17*sparkle);
-  `)
+    float t=-flowTime*mix(.71,.44,ice);
+    vec2 p=flow.xy;
+    float depth=clamp(flow.z,0.,1.);
+    float turbulence=valueNoise(p*vec2(.83,.49));
+    float rapid=(1.-smoothstep(.13,.72,depth))*.56+.44*turbulence;
+    float fade=1.-smoothstep(.05,.66,length(fwidth(p)));
+    vec2 q=vec2(p.x+.22*sin(p.y*1.8)+.29*turbulence,p.y+t+.24*sin(p.x*2.6));
+    float swell=valueNoise(q*vec2(2.4,3.6)+turbulence);
+    float ripple=valueNoise(vec2(4.9*q.x,11.*q.y-4.8*t)+swell*1.4);
+    float crest=valueNoise(q*vec2(15.,23.)+.72*ripple);
+    float wave=.61*swell+.27*ripple+.12*crest;
+    float foam=smoothstep(.68,.91,wave*.72+rapid*.41+.1*crest)*fade;
+    foam=max(foam,flow.w*smoothstep(.18,.72,swell*.62+crest*.38));
+    vec3 gravel=mix(vec3(.092,.076,.044),vec3(.33,.32,.233),valueNoise(p*9.));
+    vec3 deep=mix(vec3(.007,.049,.038),vec3(.048,.154,.185),ice);
+    vec3 edge=mix(gravel,vec3(.15,.32,.29),.29+.35*ice);
+    diffuseColor.rgb=mix(edge,deep,smoothstep(.02,.77,depth));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.77,.865,.84),foam*(.94-.26*ice));
+   `)
+   .replace('#include <roughnessmap_fragment>',`
+    #include <roughnessmap_fragment>
+    roughnessFactor=.12+.12*rapid+.34*foam;
+   `)
+   .replace('#include <normal_fragment_maps>',`
+    #include <normal_fragment_maps>
+    vec2 tilt=vec2(swell-.5,ripple-.5)*(.13+.45*rapid)*fade;
+    tilt.x+=.052*(turbulence-.5);
+    normal=normalize(normal+mat3(viewMatrix)*vec3(tilt.x,0.,tilt.y));
+   `)
+   .replace('#include <opaque_fragment>',`
+    float fresnel=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),4.);
+    outgoingLight+=vec3(.24,.39,.53)*fresnel*(.05+.09*ice);
+    outgoingLight*=mix(vec3(.62,.79,.82),vec3(1.),max(foam,ice));
+    outgoingLight+=vec3(1.4,1.32,1.19)*smoothstep(.73,.93,crest*.57+ripple*.43)*fade;
+    #include <opaque_fragment>
+   `)
  }
  return mat
 }
 
-function tuft(rand,flower){
+export function tuft(rand,flower){
  const verts=[],rgb=[]
  function add(a,b,c,shade,tint){
   verts.push(...a,...b,...c)
@@ -88,30 +142,33 @@ export function scatter({batch,coverRoad,name,ground,road,coast,river,stream,noi
  // Silt bars have coarse stones at their edge. Cluster the smallest stones
  // around the largest so that the riverbed isn't a uniformly dotted plane.
  if(ice||forest||lake||south){
-  for(let i=0;i<(ice?1260:forest?360:lake?280:150)*probability;i++){
+  for(let i=0;i<(ice?1260:forest?785:lake?280:150)*probability;i++){
    const z=rand()*262-130
-   const x=ice?(rand()-.5)*38:forest?stream(z)+(rand()-.5)*16:coast(z)+rand()*2
+   const x=ice?(rand()-.5)*38:forest?stream(z)+(rand()-.5)*10:coast(z)+rand()*2
    const big=rand()**5
-   const size=ice?.08+.59*big:forest?.2+big*1.2:.07+big*.29
+   const size=ice?.08+.59*big:forest?.25+big*1.36:.07+big*.29
    for(let j=0;j<9;j++){
     const w=j===0?size:.024+rand()**2*size*.41
     const tx=x+3*(rand()-.5),tz=z+3*(rand()-.5)
     if(!ice&&abs(tx-road(tz))<4.3)continue
     const c=pewter.clone().lerp(dust,rand())
     const y=ground(tx,tz)
+    if(forest&&w>.3&&abs(tx-stream(tz))<2.6)c.multiplyScalar(.62)
     if(ice&&abs(tx-river(tz))<3.4)c.multiplyScalar(.47)
     const group=w>.21?boulders:stones
-    group.push([tx,y-w*.11,tz,w,w*(.43+.56*rand()),w*(.47+rand()*.56),rand()*6,c])
+    group.push([tx,y-w*(forest?.24:.11),tz,w,w*(.43+.56*rand()),w*(.47+rand()*.56),rand()*6,c])
    }
   }
-  const rock=new T.DodecahedronGeometry(1)
+  const rock=new T.DodecahedronGeometry(1,1)
   const p=rock.attributes.position
   for(let i=0;i<p.count;i++){
    const [x,y,z]=[p.getX(i),p.getY(i),p.getZ(i)]
    p.setXYZ(i,x*(1-.27*y),Math.min(.64,y)+x*.17,z+.28*x*y)
   }
   rock.computeVertexNormals()
-  batch(rock,boulders)
+  rock.userData.family="Shingle"
+  if(ice||forest)batch(rock,boulders,true,new T.MeshStandardMaterial({roughness:.84,envMapIntensity:.43}))
+  else batch(rock,boulders)
   batch(new T.IcosahedronGeometry(1),stones,false)
  }
  if(south)return

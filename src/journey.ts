@@ -95,3 +95,16 @@ export function stageProgress(stage: number, local: number, count: number, hasAr
   const driving = bounded((local - .35) / .65);
   return count < 2 ? 0 : driving * driving * (3 - 2 * driving) / (count - 1);
 }
+
+/** Place each stop inside its reading interval, interpolating between stops.
+ * Unlike the fallback overview, the atlas also moves during long captions.
+ * A route starts at the airport and reaches the last stop at the end. */
+export function driveProgress(bounds: ReadingBounds[], readingY: number) {
+  const last = bounds.length - 1;
+  if (last < 1) return 0;
+  const anchor = (i: number) => bounds[i].top + bounds[i].height * (i === 0 ? 0 : i === last ? 1 : .36);
+  let i = 0;
+  while (i < last - 1 && readingY >= anchor(i + 1)) i++;
+  const local = bounded((readingY - anchor(i)) / Math.max(1, anchor(i + 1) - anchor(i)));
+  return (i + local) / last;
+}

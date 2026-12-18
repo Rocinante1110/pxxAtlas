@@ -461,7 +461,15 @@ html{scrollbar-gutter:stable}
   }
 }
 
-/* V2: retain the SVG until the first successful frame. */
+/* Use the atlas still until the first successful GPU frame. */
+.map-canvas.world-pending{background:#aabca2 url(./atlas-start.webp) center/cover no-repeat}
+.world-pending .story-map,.world-pending .map-fallback{visibility:hidden}
+.world-pending .story-map *{pointer-events:none}
+@media(max-width:850px){
+ .map-canvas.world-pending{background-image:url(./atlas-start-mobile.webp);mask-image:linear-gradient(#000 36%,transparent 40%)}
+ .journey:has(.world-pending) .story-column{background:var(--paper)}
+ .journey .map-side:has(.world-pending){z-index:2;background:transparent}
+}
 .world,.world>div,.world canvas{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
 .world{visibility:hidden}
 .world-ready .world{visibility:visible}
@@ -508,3 +516,14 @@ html{scrollbar-gutter:stable}
 @media(min-width:851px) and (min-height:551px){
  .mobile-route{display:block;position:sticky;grid-area:1/1;top:26px;justify-self:end;align-self:start;margin-right:calc(4vw + 140px);z-index:3;background:#f7f4eaea;border:0;border-radius:20px;cursor:pointer;padding:10px 18px;color:var(--ink)}
 }
+
+/* Drag only the exposed map. Vertical touch gestures stay with the reader. */
+.world-ready .orbit-pad{position:absolute;inset:0 0 0 55%;pointer-events:auto;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none}
+.world-ready .orbit-pad:active{cursor:grabbing}
+@media(max-width:850px){
+ .world-ready .orbit-pad{inset:0 0 63%}
+ .map-canvas.world-ready::after{pointer-events:none}
+}
+
+.world-ready .story-map{visibility:hidden}
+.world-ready .story-map *{pointer-events:none}

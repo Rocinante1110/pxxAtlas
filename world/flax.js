@@ -2,7 +2,7 @@ import * as T from './three.js'
 
 // Individual bent leaves, cupped five-petal flowers and ochre stamens in
 // the close strip of shore. One instanced draw per visible terrain cell.
-export function flax(batch,ground,coast,road,mobile){
+export function flax(batch,ground,coast,road,mobile,prairie=false,time={value:0}){
  let seed=326
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const xyz=[],rgb=[]
@@ -71,14 +71,14 @@ export function flax(batch,ground,coast,road,mobile){
  spike.computeVertexNormals()
  const rows=[],spikes=[]
  for(let i=0;i<(mobile?330:720);i++){
-  const x=3-26*rnd(),z=-7+28*rnd()
+  const x=prairie?rnd()*53-21:3-26*rnd(),z=prairie?rnd()*22+8:-7+28*rnd()
   const patch=Math.sin(.66*x+.32*z)+.65*Math.cos(.88*z-.43*x)+.56*rnd()
   const golden=patch>1.04
   const tint=new T.Color(golden?(rnd()<.4?0xffae26:0xffce48):rnd()<.16?0xffefc3:rnd()<.52?0x89a9fb:0x896fe3)
   const purple=patch<-.27
   for(let j=0;j<6;j++){
    const a=x+2*rnd()-1,b=z+2*rnd()-1
-   if(a<coast(b)+1.44||a>road(b)-4.45)continue
+   if(!prairie&&(a<coast(b)+1.44||a>road(b)-4.45))continue
    const h=.34+.35*rnd(),size=h*(.53+.44*rnd())
    const y=ground(a,b)-.031
    if(purple&&j%2===0)spikes.push([a,y,b,h,h*1.52,h,rnd()*6.28,tint])
@@ -86,7 +86,6 @@ export function flax(batch,ground,coast,road,mobile){
   }
  }
  const petals=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:0x100e09})
- const time={value:0}
  petals.onBeforeCompile=shader=>{
   shader.uniforms.breeze=time
   shader.vertexShader='uniform float breeze;\n'+shader.vertexShader.replace('#include <begin_vertex>',`

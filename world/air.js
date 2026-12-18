@@ -16,14 +16,15 @@ export const field = `
  }
 `
 
-export function makeSky(storm,lake) {
+export function makeSky(storm,lake,prairie=false) {
  const sky = new T.Mesh(new T.SphereGeometry(1340,32,20),new T.ShaderMaterial({
-  uniforms:{storm:{value:storm},lake:{value:lake}}, side:T.BackSide, depthWrite:false,
+  uniforms:{rain:{value:0},prairie:{value:prairie},storm:{value:storm},lake:{value:lake}}, side:T.BackSide, depthWrite:false,
   vertexShader:`varying vec3 dir;
    void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:field+`
    varying vec3 dir;
-   uniform bool storm,lake;
+   uniform bool storm,lake,prairie;
+   uniform float rain;
    float fieldCloud(vec2 p){
     float n=0., w=.53;
     for(int i=0;i<6;i++){
@@ -58,14 +59,21 @@ export function makeSky(storm,lake) {
      float edge=1.-smoothstep(.56,.67,cloudMass);
      vec3 cool=vec3(.405,.552,.753);
      vec3 cloudTop=mix(cool,vec3(1.,.976,.915),clamp(.19+edge*.59+fringe*.57,0.,1.));
-     col=mix(vec3(.036,.253,.584),vec3(.814,.919,.982),exp(-5.7*h));
-     col=mix(col,vec3(.8,.891,.984),.32*smoothstep(.4,.74,thin));
+     col=mix(vec3(.019,.172,.51),vec3(.705,.875,.983),exp(-7.4*h));
+     col=mix(col,vec3(.8,.891,.984),.22*smoothstep(.4,.74,thin));
      col=mix(col,cloudTop,billow);
     }
-    if(storm){
+    if(prairie){
+     float bank=fieldCloud(vec2(atan(d.x,-d.z)*3.7,h*8.)+.62*thin);
+     vec3 base=mix(vec3(.39,.56,.72),vec3(.023,.147,.39),smoothstep(.0,.46,h));
+     vec3 tower=mix(vec3(1.14,1.08,.97),vec3(.22,.296,.39),smoothstep(.43,.69,bank-.27*h));
+     col=mix(base,tower,smoothstep(.42,.53,bank+.09*(q-.5)));
+    }
+    if(storm||rain>0.){
      float shade=smoothstep(.04,.31,h+.36*(q-.38)+.11*d.x);
-     col=mix(vec3(.59,.586,.505),vec3(.019,.053,.089),shade);
-     col+=.085*thin+.16*pow(1.-q,2.);
+     vec3 heavy=mix(vec3(.42,.49,.535),vec3(.009,.026,.055),shade);
+     heavy+=.12*pow(1.-q,2.)+.042*thin;
+     col=mix(col,heavy,storm?1.:rain);
     }
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>

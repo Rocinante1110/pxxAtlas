@@ -1,3 +1,5 @@
+import {sceneSections} from './sections.js'
+import {observe,orbit} from './observe.js'
 import {firCrown,reliefMaterial} from './sandtable.js'
 import * as T from './three.js'
 import {graphite} from './graphite.js'
@@ -17,6 +19,7 @@ function renderer(root){
  return r
 }
 function dispose(scene){
+ scene.userData.disposed=true
  const assets=new Set()
  scene.traverse(node=>{
   if(node.isInstancedMesh)node.dispose()
@@ -178,6 +181,7 @@ export async function createWorld(host,stages,ids,invalidate){
   for(let j=-5;j<=5;j++)point.y+=samples[Math.min(800,Math.max(0,i+j))].y/11
   return point
  }))
+ path.arcLengthDivisions=800
  function road(color,width,order){
   const mesh=new T.Mesh(new T.TubeGeometry(path,800,width,6,false),new T.MeshBasicMaterial({color,depthTest:false,depthWrite:false}))
   // Fade the route under the photo column and at the horizon.
@@ -210,11 +214,19 @@ export async function createWorld(host,stages,ids,invalidate){
  }
  stages.forEach((s,i)=>label(points[i],s.title,true))
  for(const [x,y,title] of [[82.9,42.51,'天 山'],[82.85,43.73,'伊犁河谷'],[83.38,43.515,'巩乃斯河'],[82.225,43.48,'巩留'],[84.001,43.327,'那拉提'],[81.42,44.48,'果子沟'],[83.6,41.36,'塔里木盆地']])label(project([x,y]),title,false)
- function atlas(t,zoom){
+ const observeScene=observe(host,invalidate)
+ function atlas(t,zoom,view){
   resize(r,host)
   r.getDrawingBufferSize(paperSize.value)
   const mobile=innerWidth<=850,aspect=host.clientWidth/host.clientHeight
-  const p=path.getPoint(t),d=path.getTangent(t)
+  // Preserve stop anchors while driving at even arc speed through switchbacks.
+  const leg=Math.min(points.length-2,floor(t*(points.length-1)))
+  const at=i=>lengths[Math.round(800*i/(points.length-1))]
+  const metres=mix(at(leg),at(leg+1),t*(points.length-1)-leg)
+  const fraction=metres/lengths[800]
+  const p=path.getPointAt(fraction)
+  const ahead=delta=>path.getPointAt(clamp(fraction+delta/lengths[800]))
+  const d=ahead(1.35).sub(ahead(-1.35)).normalize()
   const nearTekes=Math.max(0,1-Math.abs(t*8-4)*4)
   const w=host.clientWidth,h=host.clientHeight
   const fov=35
@@ -224,9 +236,9 @@ export async function createWorld(host,stages,ids,invalidate){
   const now=performance.now()
   pan+=(pointer-pan)*(1-exp(-Math.min(100,now-lastPan)*.005));lastPan=now
   const bearing=.18*sin(t*5-1.2)+(mobile?0:pan*.012)
-  const lead=path.getPoint(clamp(t+.014)).sub(p).clampLength(0,width*.14)
-  const center=p.clone().addScaledVector(lead,.17)
-  center.y=mix(center.y,(path.getPoint(clamp(t-.012)).y+path.getPoint(clamp(t+.012)).y)/2,.6)
+  const lead=ahead(width*.12).sub(p)
+  const center=p.clone().addScaledVector(lead,.31)
+  center.y=mix(center.y,(ahead(-11).y+ahead(11).y)/2,.6)
   distance.value=range
   scene.fog.near=range*.98;scene.fog.far=range*1.62
   time.value=performance.now()*.001
@@ -234,13 +246,16 @@ export async function createWorld(host,stages,ids,invalidate){
   camera.setViewOffset(w,h,mobile?0:-.235*w,mobile?.26*h:-.075*h,w,h)
   camera.rotation.set(-tilt,bearing,0,'YXZ')
   camera.position.set(0,0,range).applyQuaternion(camera.quaternion).add(center)
+  orbit(camera.position,center,p,view,1-zoom)
+  camera.lookAt(center)
   camera.updateMatrixWorld()
   car.position.copy(p);car.position.y+=.4;car.rotation.y=Math.atan2(-d.x,-d.z)
   car.scale.setScalar(width*(mobile?.015:.0083))
-  plane.visible=t<.001
+  for(const wheel of car.userData.wheels)wheel.rotation.x=-metres/(.399*car.scale.x)
+  plane.visible=t===0
   plane.position.copy(p);plane.scale.setScalar(width*(mobile?.058:.027));plane.rotation.y=.7
   car.visible=!plane.visible&&zoom<.36
-  active.geometry.setDrawRange(0,Math.round(800*lengths[Math.round(t*800)]/lengths[800])*36)
+  active.geometry.setDrawRange(0,Math.round(800*fraction)*36)
   glow.geometry.setDrawRange(0,active.geometry.drawRange.count)
   markers.forEach((m,i)=>{
    m.position.copy(points[i])
@@ -248,27 +263,24 @@ export async function createWorld(host,stages,ids,invalidate){
    m.scale.setScalar(width*.0046)
    m.visible=zoom<.32&&(mobile||points[i].clone().project(camera).x>.02)&&p.distanceTo(points[i])<range*.83 && p.distanceTo(points[i])>width*.035
   })
+  const subject=p.clone().project(camera)
+  const subjectX=(subject.x+1)*w/2,subjectY=(1-subject.y)*h/2
   const busy=[]
   for(const item of [...labels].sort((a,b)=>Number(b.stop)-Number(a.stop)||a.p.distanceTo(p)-b.p.distanceTo(p))){
    const {p:v,el,title,stop}=item,ndc=v.clone().project(camera)
    const here=v.distanceTo(p)<width*.06
-   const x=(1+ndc.x)*host.clientWidth/2,y=(1-ndc.y)*host.clientHeight/2-(stop?here?39:16:0)
+   const x=(1+ndc.x)*host.clientWidth/2
+   let y=(1-ndc.y)*host.clientHeight/2-(stop?here?39:16:0)
    const w=title.length*(mobile?12:17)+20
+   const gap=mobile?31:Math.max(38,host.clientWidth*.031)
+   if(abs(x-subjectX)<w/2+gap&&abs(y-subjectY)<gap)y=subjectY-gap
    const show=zoom<.32&&ndc.z<1&&ndc.z>0&&v.distanceTo(p)<range*1.23&&(mobile||y>host.clientHeight*.24||here)&&(mobile||x>host.clientWidth*.46)&&x>w/2&&x<host.clientWidth-w/2&&y>22&&y<host.clientHeight*(mobile?.42:.91)&&!busy.some(b=>Math.abs(b.y-y)<32&&Math.abs(b.x-x)<(b.w+w)/2)
    el.hidden=!show
    if(show){busy.push({x,y,w});el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('here',here&&stop)}
   }
   r.clear();r.render(scene,camera);r.clearDepth();r.render(front,camera)
  }
- const sections=[
-  ['lake','sayram-lakeside-road','sayram-lakeside-pair'],
-  ['glacier','xiata-distant-mountains','xiata-tree-group'],
-  ['inlet','P115','P115'],
-  ['rainbow','xiata-double-rainbow','xiata-double-rainbow'],
-  ['forest','P032','kurdening-roadside-help'],
-  ['pass','P127','duku-bare-mountains'],
-  ['shore','south-bosten-fleet','bosten-final-group']
- ].filter(([,a,b])=>ids.includes(a)&&ids.includes(b)).map(([name,a,b])=>({name,start:ids.indexOf(a)-(name==='lake'?.68:name==='inlet'?.28:0),end:ids.indexOf(b)+1+(name==='inlet'?.26:0)}))
+ const sections=sceneSections(ids)
  let atlasTimer=0
  let pointer=0,pan=0,lastPan=0
  window.addEventListener('pointermove',e=>{
@@ -283,7 +295,7 @@ export async function createWorld(host,stages,ids,invalidate){
    if(current||prepared||!host.isConnected)return
    try{
     localRenderer??=renderer(local)
-    prepared=landscape(localRenderer,next.name)
+    prepared=landscape(localRenderer,next.name,invalidate)
     prepared.draw(0,-10,0)
    }catch(error){console.warn('预载近景失败',error)}
   }
@@ -300,17 +312,20 @@ export async function createWorld(host,stages,ids,invalidate){
   const section=sections.find(s=>position>=s.start&&position<s.end)
   const edge=section?Math.min(position-section.start,section.end-position):0
   if(sections.some(s=>position>=s.start-2&&position<s.end+2))loadScenes()
-  const blend=landscape?smooth(edge/(section?.name==='rainbow'?.18:section?.name==='lake'?.8:.39)):0
+  const entering=section&&position<section.start+1
+  const fade=entering?({lake:.8,glacier:.21,forest:.25}[section.name]??.39):.39
+  const blend=landscape?smooth(edge/fade):0
+  const view=observeScene(blend>.5?section.name:'atlas')
   area.style.visibility=blend===1?'hidden':'visible'
   local.style.opacity=blend
   if(blend<1){
-   atlas(progress,blend)
+   atlas(progress,blend,view)
    if(blend===0&&!atlasTimer)atlasTimer=setTimeout(()=>{atlasTimer=0;invalidate()},innerWidth<=850?125:75)
   }
-  if(section?.name==='lake'&&blend===1&&!surfTimer){
-   surfTimer=setTimeout(()=>{surfTimer=0;if(current?.name==='lake')invalidate()},innerWidth<=850?67:42)
+  if(section?.name!=='pass'&&blend===1&&!surfTimer){
+   surfTimer=setTimeout(()=>{surfTimer=0;if(current?.ripple)invalidate()},section.name==='kalajun'?120:innerWidth<=850?83:54)
   }
-  if(current && current.name===section?.name && blend===1 && current.position===position &&
+  if(!view.changed && current && !current.scene.userData.dirty && current.name===section?.name && blend===1 && current.position===position &&
      current.width===host.clientWidth && current.height===host.clientHeight){current.ripple?.();return}
   if(current&&current.name!==section?.name){
    dispose(current.scene);localRenderer.renderLists.dispose();current=null
@@ -328,11 +343,16 @@ export async function createWorld(host,stages,ids,invalidate){
    }
    localRenderer??=renderer(local)
    resize(localRenderer,host)
-   current??=landscape(localRenderer,section.name)
+   current??=landscape(localRenderer,section.name,invalidate)
    current.position=position
    current.width=host.clientWidth
    current.height=host.clientHeight
-   current.draw((position-section.start)/(section.end-section.start),position-ids.indexOf('P036'),blend)
+   const span=section.end-section.start
+   const phase=(position-section.start)/span
+   const rain=section.name==='lake'?smooth((position-ids.indexOf('sayram-rain')+.18)/.62):0
+   // Preserve the timing of the existing shore photos while extending the drive.
+   const u=section.name==='lake'?Math.min(1,(position-section.start)/(span-1)):phase
+   current.draw(u,position-ids.indexOf('P036'),blend,view,rain)
   }
  }
 }

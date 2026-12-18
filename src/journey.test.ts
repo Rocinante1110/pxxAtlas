@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readingPosition, sequenceOverlap, cameraProgress, stageProgress, canonicalChapterId, mapReadingStages, photoMapStage, mapStageBounds } from './journey';
+import { driveProgress, readingPosition, sequenceOverlap, cameraProgress, stageProgress, canonicalChapterId, mapReadingStages, photoMapStage, mapStageBounds } from './journey';
 import journeyData from '../public/data/journey.json';
 import type { Journey } from './journey';
 
@@ -90,5 +90,18 @@ describe('arrival map stage', () => {
     expect(positions.every((p, i) => !i || p >= positions[i - 1])).toBe(true);
     expect(stageProgress(0, .5, 8, false)).toBe(cameraProgress(0, .5, 8));
     expect(stageProgress(0, 1, 1, true)).toBe(0);
+  });
+});
+
+describe('continuous 3D route', () => {
+  const stages = [{top: 0, height: 800}, {top: 800, height: 5600}, {top: 6400, height: 900}];
+  it('drives through long captions, the middle of Duku, and the final approach', () => {
+    const positions = Array.from({length: 731}, (_, i) => driveProgress(stages, i * 10));
+    expect(positions[0]).toBe(0);
+    expect(positions.at(-1)).toBe(1);
+    expect(positions.slice(1).every((p,i) => p > positions[i])).toBe(true);
+    expect(driveProgress(stages, 2816)).toBeCloseTo(.5);
+    expect(driveProgress(stages, 3500)).toBe(positions[350]);
+    expect(driveProgress([], 1)).toBe(0);
   });
 });

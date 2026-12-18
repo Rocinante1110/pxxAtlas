@@ -1,24 +1,30 @@
 import * as T from './three.js'
 
 // The car faces -Z. Dimensions follow the proportions in the two trip photos.
-export function graphite(white=false){
+export function graphite(white=false,studio=false){
  const car=new T.Group(),wheels=[]
  const material=(color,metalness=.15,roughness=.4)=>new T.MeshStandardMaterial({color,metalness,roughness})
  const paint=white?material(0xecece6,.31,.28):material(0x273039,.56,.25), rubber=material(0x11141a,.05,.78),
  trim=material(0x151b22,.22,.42), glass=material(0x182631,.53,.11), alloy=material(0xbcc5c8,.72,.23),
  black=material(0x080b0e),led=new T.MeshBasicMaterial({color:0xfff4da}),
  red=material(0x8b1821),light=new T.MeshBasicMaterial({color:0xff4937})
- // A strip of bright sky and a broken treeline reflected in the clear coat.
- const c=document.createElement('canvas');c.width=512;c.height=256
- const ctx=c.getContext('2d'),sky=ctx.createLinearGradient(0,0,0,256)
- ;['#568ecb','#8dbdea','#fefcf2','#445854','#b8b19e','#584e43'].forEach((s,i)=>sky.addColorStop([0,.29,.475,.501,.61,1][i],s))
- ctx.fillStyle=sky;ctx.fillRect(0,0,512,256)
- for(let j=0;j<512;j++){
-  const h=12+9*Math.cos(j/6)+7*Math.sin(j/2)+7*Math.sin(j*.9)
-  ctx.fillStyle='#253e38';ctx.fillRect(j,128-h,1,h)
+ if(studio){
+  paint.envMapIntensity=.84;paint.roughness=.235
+  glass.envMapIntensity=1.21;glass.roughness=.095
+  trim.envMapIntensity=.38;rubber.envMapIntensity=.24
+ }else{
+  // A strip of bright sky and a broken treeline reflected in the clear coat.
+  const c=document.createElement('canvas');c.width=512;c.height=256
+  const ctx=c.getContext('2d'),sky=ctx.createLinearGradient(0,0,0,256)
+  ;['#568ecb','#8dbdea','#fefcf2','#445854','#b8b19e','#584e43'].forEach((s,i)=>sky.addColorStop([0,.29,.475,.501,.61,1][i],s))
+  ctx.fillStyle=sky;ctx.fillRect(0,0,512,256)
+  for(let j=0;j<512;j++){
+   const h=12+9*Math.cos(j/6)+7*Math.sin(j/2)+7*Math.sin(j*.9)
+   ctx.fillStyle='#253e38';ctx.fillRect(j,128-h,1,h)
+  }
+  const env=new T.CanvasTexture(c);env.mapping=T.EquirectangularReflectionMapping;env.colorSpace=T.SRGBColorSpace
+  for(const m of [paint,glass,alloy,trim]){m.envMap=env;m.envMapIntensity=m===trim?.38:m===glass?1.14:.91}
  }
- const env=new T.CanvasTexture(c);env.mapping=T.EquirectangularReflectionMapping;env.colorSpace=T.SRGBColorSpace
- for(const m of [paint,glass,alloy,trim]){m.envMap=env;m.envMapIntensity=m===trim?.38:m===glass?1.14:.91}
  glass.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `
    vec3 eyeRay = normalize(vViewPosition);

@@ -1,3 +1,4 @@
+import {belt} from './kalajun.js'
 import * as T from './three.js'
 
 const {abs, sin, cos, PI, floor, min, max} = Math
@@ -171,8 +172,23 @@ function spruce(detail) {
   return g
 }
 
-export function plantConifers({batch, name, mobile, road, stream, ground, noise, coast}) {
+export function plantConifers({batch, name, mobile, road, stream, ground, noise, coast, trail}) {
   const forest = name === 'forest'
+  if (name === 'kalajun') {
+    const rows=[],rnd=random(711)
+    for(let i=0;i<(mobile?3550:6100);i++){
+      const x=rnd()*420-210
+      const z=belt(x)+(rnd()-.5)*21+(i%4===0?-64:0)
+      const stand=noise(.021*x,.037*z)
+      if(stand<.24||abs(x-2)<13&&z>-109)continue
+      const h=2.1+stand*5+2*rnd()
+      rows.push([x,ground(x,z)-.37,z,h*1.65,h,h*1.65,rnd()*PI*2,0x899c82])
+    }
+    batch(spruce(0),rows,false,new T.MeshLambertMaterial({
+      vertexColors:true,side:T.DoubleSide,map:needles(),alphaTest:.4
+    }))
+    return
+  }
   if (name === 'lake') {
     // Leave the open flower spit clear. Two low wooded points frame the
     // S-bend from the opposite bank as the reader follows the shore.
@@ -187,7 +203,8 @@ export function plantConifers({batch, name, mobile, road, stream, ground, noise,
         rows.push([x,ground(x,z)-.25,z,h,h,h,rnd()*PI*2,c])
       }
     }
-    batch(spruce(1),rows,true,new T.MeshLambertMaterial({
+    const near=spruce(1);near.userData.family="Spruce"
+    batch(near,rows,true,new T.MeshLambertMaterial({
       vertexColors:true, side:T.DoubleSide, map:needles(), alphaTest:.41
     }))
     return
@@ -206,16 +223,18 @@ export function plantConifers({batch, name, mobile, road, stream, ground, noise,
     const stand = .67*noise(x*.061 + 42, z*.057) + .33*moisture
     let chance, exposure = 1
     if (forest) {
-      if (abs(x-stream(z)) < 5.5 || gap < (across > 0 ? 11.9 : 7.6)) continue
+      if (abs(x-stream(z)) < (z>47?4.1:5.5) || gap < (across > 0 ? 11.9 : 7.6)) continue
       // Leave space behind the car and beside the riding trail, including bends.
       if (across > 0 && x < road(z - (mobile ? 19.65 : 12)) + (mobile ? 11.7 : 8.5)) continue
-      chance = (.04 + .96*smoothstep(stand, .24, .62)) * (.72 + .28*smoothstep(gap, 12, 36))
+      chance = z>48&&z<80&&across>19?.92:(.12 + .88*smoothstep(stand, .24, .62)) * (.8 + .2*smoothstep(gap, 12, 36))*(1-.84*smoothstep(-z,30,112)*(1-smoothstep(gap,20,55)))
     } else {
       const bank = abs(x + 6*sin(z*.03))
-      const edge = 14 + 12*noise(z*.022 + 44, x < 0 ? 10 : 93)
+      if(abs(x-trail(z))<4.4||abs(x)<15)continue
+      const pineGate=x>0&&((z>5&&z<50)||z< -68)
+      const edge = pineGate?16:19 + 9*noise(z*.022 + 44, x < 0 ? 10 : 93)
       if (bank < edge) continue
       exposure = smoothstep(bank, edge, edge + 11)
-      chance = smoothstep(stand, x < 0 ? .31 : .19, .63) * (.22 + .78*exposure)
+      chance = pineGate?.84:smoothstep(stand, x < 0 ? .31 : .19, .63) * (.22 + .78*exposure)
     }
     const y = ground(x,z)
     if (!forest) chance *= 1 - smoothstep(y, 26 + 14*moisture, 48 + 14*moisture)
@@ -243,6 +262,7 @@ export function plantConifers({batch, name, mobile, road, stream, ground, noise,
   groups.forEach((group, detail) => {
     if (!group.size) return
     const geometry = spruce(detail)
+    if(detail===2)geometry.userData.family="Spruce"
     for (const rows of group.values()) batch(geometry, rows, detail > 0, foliage)
   })
 }

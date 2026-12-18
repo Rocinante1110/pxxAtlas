@@ -9,7 +9,7 @@ import { photoMemory } from './map-memories';
 import { installRouteOverview } from './route-overview';
 import { StoryMap } from './map';
 import { followProgress } from './motion';
-import { readingPosition, sequenceOverlap, stageProgress, canonicalChapterId, mapReadingStages, photoMapStage, mapStageBounds } from './journey';
+import { driveProgress, readingPosition, sequenceOverlap, stageProgress, canonicalChapterId, mapReadingStages, photoMapStage, mapStageBounds } from './journey';
 import type { Chapter, Journey, JourneyPhoto, ReadingBounds } from './journey';
 
 const root = document.querySelector<HTMLDivElement>('#app');
@@ -127,7 +127,7 @@ async function start() {
     const mi = Number(node.dataset.mapIndex ?? ci);
     const c = mapStages[mi];
     const chapter = readingPosition(chapterBounds, readingY);
-    const progress = stageProgress(chapter.index, c.id === 'duku' ? .5 : chapter.local, mapStages.length, !!data.arrival);
+    const progress = stageProgress(chapter.index, chapter.local, mapStages.length, !!data.arrival);
     const mapTitle = data.arrival && ci === 0 && node.classList.contains('arrival-road') ? '前往赛里木湖' : c.title;
     if (lastTitle !== mapTitle) {
       lastTitle = mapTitle;
@@ -145,7 +145,7 @@ async function start() {
     const shot = innerWidth <= 850
       ? readingPosition(cameraBounds, scrollY + innerHeight * .55)
       : cameraBounds === sectionBounds ? current : readingPosition(cameraBounds, readingY);
-    world(shot.index, shot.local, displayedProgress,
+    world(shot.index, shot.local, driveProgress(chapterBounds, readingY),
       scrollY + innerHeight > sectionBounds[0].top && scrollY < end.top + end.height);
     map.update(displayedProgress, mi, motion.matches);
     const arriving = !!data.arrival && ci === 0;

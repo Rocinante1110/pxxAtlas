@@ -3,13 +3,14 @@ import * as T from './three.js'
 // Each panorama has its own skyline. Pairs are bearing in radians from the
 // valley axis and crest height at the back of the range (in scene units).
 const skylines = {
+ kalajun: [-2.5,89,-.78,125,-.49,103,-.31,135,-.22,110,-.15,141,-.08,125,.02,158,.12,117,.17,143,.25,97,.42,119,.49,101,.74,148,2.5,115],
  lake: [-2.5,91,-2,98,-1.82,115,-1.68,93,-1.53,148,-1.47,116,
        -1.405,144,-1.358,138,-1.32,194,-1.28,169,-1.255,178,-1.183,119,
        -1.107,106,-1.045,146,-.98,137,-.86,99,-.743,119,-.692,162,
        -.65,151,-.589,190,-.54,149,-.523,156,-.461,123,-.38,91,-.27,137,
        -.13,99,.025,111,.18,146,.38,109,.61,147,1.4,86,2.5,131],
  glacier: [-2.5,180, -.85,222, -.47,176, -.36,244, -.288,162, -.227,174,
-           -.157,216, -.119,205, -.063,253, -.022,238, .013,209, .057,230,
+           -.157,201, -.119,187, -.063,228, -.022,201, .013,180, .057,205,
            .157,153, .231,185, .27,145, .45,228, 1.31,168, 2.5,218],
  pass: [-2.5,100, -1.33,180, -.83,153, -.43,199, -.27,139, -.19,175,
         -.11,159, -.065,198, .036,135, .15,168, .23,134, .51,213, 2.5,120],
@@ -64,8 +65,10 @@ function material(name){
  const mat=new T.ShaderMaterial({
   uniforms:{
    detail:{value:texture},
-   snowline:{value:({lake:88,glacier:124,pass:139,forest:151})[name]??400},
+   snowline:{value:({kalajun:107,lake:88,glacier:132,pass:139,forest:151})[name]??400},
    lakeside:{value:name==='lake'?1:0},
+   glacier:{value:name==='glacier'?1:0},
+   sediment:{value:dry||name==='pass'?1:0},
    shade:{value:new T.Color(storm?0x20364a:dry?0x67595b:0x172d47)},
    sunlight:{value:new T.Color(dry?0xdaa075:0x8d96a6)},
    mist:{value:new T.Color(storm?0x405869:dry?0xc3d0d5:0x9fc7eb)},
@@ -86,7 +89,7 @@ function material(name){
   fragmentShader:`
    uniform sampler2D detail;
    uniform vec3 shade,sunlight,mist,pasture;
-   uniform float snowline,lakeside;
+   uniform float snowline,lakeside,glacier,sediment;
    varying vec3 world,slope;
    varying vec2 face;
    varying float sunlightAccess;
@@ -118,15 +121,27 @@ function material(name){
     ground=mix(ground,vec3(.33,.32,.25),strand);
     // Steep faces shed the summer snow. Concave streaks and gentler
     // shoulders retain it down to the tongues between the rock buttresses.
-    float retention=y-snowline+129.*(normal.y-.61)-grit*61.+(a.a-.5)*14.-96.*(1.-range);
-    float snow=smoothstep(-6.,7.,retention);
-    vec3 ice=mix(vec3(.205,.35,.585),vec3(1.07,1.05,1.),sun);
+    // A broad windward apron above dark buttresses, with narrow chutes
+    // that keep snow below the equilibrium line.
+    float catchment=texture2D(detail,vec2(face.x+.5*y+8.*stone.y,y*.22)/73.).b;
+    float gully=smoothstep(.49,.78,catchment+.18*stone.y);
+    float retention=y-snowline+100.*(normal.y-.57)-grit*49.+(a.a-.5)*10.-96.*(1.-range);
+    retention+=(gully-.33)*41.+glacier*(28.+10.*sin(face.x*.045));
+    retention-=32.*smoothstep(.46,.84,abs(stone.x)+.5*abs(stone.z));
+    float snow=smoothstep(-9.,10.,retention);
+    vec3 ice=mix(vec3(.167,.299,.531),vec3(1.29,1.23,1.09),sun);
+    float talus=smoothstep(.0,.6,normal.y)*(1.-smoothstep(.67,.95,normal.y));
+    float seam=sin(.35*y+.093*face.x+stone.z*3.+.91*sin(face.x*.19));
+    ground*=1.+talus*(.24*(catchment-.5)+.16*grit+.14*sediment*seam);
+    ground*=mix(.74,1.,sunlightAccess)*(.86+.14*sun+.07*range);
+    ground=mix(ground,ground*vec3(.71,.91,1.14),glacier*(1.-sun)*range);
     vec3 color=mix(ground,ice*(1.+grit*.11),snow);
-    float foot=1.-smoothstep(0.,112.,y+12.*grit);
-    float air=.04+.147*range+(.05+.18*range)*foot;
+    float foot=1.-smoothstep(0.,98.,y+22.*grit+12.*catchment);
+    float air=.031+.103*range+(.061+.22*range)*foot;
+    air+=.115*exp(-abs(y-19.-10.*a.b)*.074)*range;
     color=mix(color,mist,air*(1.-.47*snow));
     if(lakeside>.5){
-     float veil=.042+.128*range+.415*exp(-max(y,0.)*.03);
+     float veil=.028+.094*range+.342*exp(-max(y,0.)*.03);
      // The main range is cut by narrow runnels. Lower spurs overlap it
      // obliquely, with broad grazing slopes and a pale strip of shingle.
      float ribX=face.x+.33*y+4.1*stone.z;
@@ -147,11 +162,11 @@ function material(name){
       float snowPack=y-89.+(n.y-.54)*123.-shelf*86.+stone.y*16.+couloir*53.;
       snowPack-=28.*smoothstep(.42,.83,abs(gouge.r-.5)+abs(stone.x)*.54);
       float streak=texture2D(detail,vec2(face.x+.31*y+.17*grit,y*.22)/19.).b;
-      float sheet=smoothstep(-5.,5.,snowPack+19.*(streak-.45));
+      float sheet=smoothstep(-11.,12.,snowPack+16.*(streak-.45));
       float side=smoothstep(-.18,.74,exposure+.17*grit+.2*cut)*(.07+.93*sunlightAccess);
       float occlusion=clamp(.87+.24*cut+.18*grit,.56,1.);
       float glow=pow(max(.0,side),3.);
-      vec3 blueIce=mix(vec3(.183,.298,.496),vec3(1.03,.975,.881),side);
+      vec3 blueIce=mix(vec3(.134,.244,.442),vec3(1.32,1.207,1.046),side);
       vec3 slate=mix(vec3(.018,.036,.078),vec3(.28,.229,.199),side);
       color=mix(slate*occlusion,blueIce*(.935+.114*shelf),sheet);
       color+=vec3(.116,.073,.034)*glow*sheet;
@@ -171,7 +186,7 @@ function material(name){
                       (1.-smoothstep(9.,18.,y+12.*grit));
       color=mix(color,vec3(.018,.074,.099)+vec3(.036,.051,.029)*b.b,.74*woodland);
      }
-     color+=vec3(.14,.162,.18)*fogStrip*range;
+     color+=vec3(.085,.109,.13)*fogStrip*range;
      color+=vec3(.119,.133,.122)*exp(-abs(y)*.52);
     }
     gl_FragColor=vec4(color,1.);
@@ -221,12 +236,13 @@ export function addPeaks(scene,name,mobile){
    let summit
    if(layer>0){
     summit=(layer===1?62:23)*(1+.35*field(s*.69,16)+.51*sin(s*.68+layer*1.34))
-    if(ice)summit*=.22+1.21*T.MathUtils.smoothstep(abs(angle+.115),.04,.44)
+    if(ice)summit*=.19+1.06*T.MathUtils.smoothstep(abs(angle+.115),.07,.52)
     if(name==='lake'){
      const shoulder=.5+.5*sin(4.3*angle-.55*layer)
      summit=layer===1 ? 14+shoulder*35+10*field(s*.54,22) : 5+13*(1-shoulder)+5*field(s*.51,11)
     }
-    if(inlet)summit*=.34
+    if(inlet)summit*=.43
+    if(name==='kalajun')summit*=.45
    }
    // Offset the ribs as they descend. Successive ranges lean in opposite
    // directions so the spurs overlap instead of forming parallel walls.
@@ -240,19 +256,29 @@ export function addPeaks(scene,name,mobile){
      while(j<skyline.length-4&&a>skyline[j+2])j+=2
      summit=mix(skyline[j+1],skyline[j+3],(a-skyline[j])/(skyline[j+2]-skyline[j]))
     }
-    const relief=Math.min(summit*(inlet ? .2 : .39),layer===0 ? 54 : layer===1 ? 27 : 9)
+    const relief=Math.min(summit*(inlet ? .32 : .39),layer===0 ? 54 : layer===1 ? 27 : 9)
     let u=s+lean*v*radius/68+spread*v+.3*field(s*1.3,v*3.1)
     if(name==='lake'&&layer===0)u+=v*(.62*field(s*.63,9.3)+.16*field(s*3.9,v*3.7))
     let ridge=0
     for(let f=1,h=1;f<=8;f*=2,h*=.56)
      ridge+=h*(.31-abs(field(u*f,16+v*f*2.8)))
     let crown=summit+relief*ridge
+    if(ice&&layer===0){
+     const cut=abs(field(u*4.6+.7*field(u,v*2),v*4.7))
+     crown=crown*.95+summit*.071*Math.exp(-(((a+.12)/.135)**2))+relief*(.16-.49*cut)
+    }
     if(name==='lake'&&layer===0){
      const flute=Math.abs(field(7*u+field(u*2,v*5),v*4.1))
      const groove=field(u*17+flute,v*9)
      const ribs=T.MathUtils.smoothstep(v,.026,.28)
      crown=summit+relief*(ridge*(.52+.25*ribs)+(.04+.22*ribs)*(.45-flute)+.051*groove)
     }
+    if(name==='kalajun'&&layer===0)crown=.64*summit+.21*crown
+    // Warp spurs along their fall line, leaving the authored skyline intact.
+    const erosion=(.21-abs(field(5.3*u+v*field(s*.64,8),v*4.3)))
+    const scars=(.2-abs(field(13*u+erosion*2,v*8.1)))
+    crown+=relief*sin(Math.PI*v)*(.79*erosion+.34*scars)
+    if(layer===0&&ice)crown*=1-.21*(1-T.MathUtils.smoothstep(abs(angle),.31,.6))
     const height=crown*(1-v)*(name==='lake'&&layer===0?.921:1)-v*18
     const index=i+k*(n+1)
     p.setXYZ(index,d*dx,height,d*dz)
@@ -273,7 +299,35 @@ export function addPeaks(scene,name,mobile){
   g.setAttribute('shadow',new T.BufferAttribute(shadow,1))
   g.computeVertexNormals()
   const mesh=new T.Mesh(g,mat)
+  if(layer===0)mesh.name="Summit"
   mesh.layers.enable(1)
   scene.add(mesh)
  }
+}
+
+// The Blender massif sits between the sky range and the two valley flanks.
+// Project the same rock and snow shader onto it so spurs meet the existing range.
+export function mountainFace(scene,g){
+ const p=g.attributes.position,uv=new Float32Array(p.count*2)
+ const shadow=new Float32Array(p.count)
+ const grid=new Float32Array(331*161).fill(-100)
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+  const col=Math.round((x+330)/2),row=Math.round((-z-300)/2)
+  if(row>=0&&row<161)grid[row*331+col]=Math.max(grid[row*331+col],y)
+  uv[i*2]=x;uv[i*2+1]=1
+ }
+ for(let i=0;i<p.count;i++){
+  const col=Math.round((p.getX(i)+330)/2),row=Math.round((-p.getZ(i)-300)/2)
+  let horizon=0
+  for(let j=2;j<46&&col+j<=330;j++){
+   const at=row*331+col+j
+   for(const k of [-331,0,331])horizon=Math.max(horizon,(grid[at+k]??-100)-p.getY(i)-j*1.28)
+  }
+  shadow[i]=1-T.MathUtils.smoothstep(horizon,1,17)
+ }
+ g.setAttribute('uv',new T.BufferAttribute(uv,2))
+ g.setAttribute('shadow',new T.BufferAttribute(shadow,1))
+ const mesh=new T.Mesh(g,scene.getObjectByName('Summit').material)
+ mesh.name='Muzart';mesh.layers.enable(1);scene.add(mesh)
 }

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赛里木湖 · 近景调光</title>
+<style>
+body{margin:0;background:#152e40;color:#fff8e9;font:14px system-ui}
+canvas{display:block;position:fixed;inset:0}
+.orbit-pad{position:fixed;inset:0;touch-action:none;cursor:grab}
+.orbit-pad:active{cursor:grabbing}
+footer{position:fixed;inset:auto 0 0;display:flex;align-items:center;gap:1rem;padding:3rem 5% 1.6rem;background:linear-gradient(transparent,#061722c9)}
+input{flex:1;min-width:0;accent-color:#ebc388}span{font-size:12px}
+@media(max-width:630px){span{display:none}}
+</style>
+<canvas></canvas>
+<footer><b>赛里木湖</b><input type="range" min="0" max="1000" value="666" aria-label="镜头进度"><span>拖动观察 · 双击复位</span></footer>
+<script type="module">
+import * as T from '../world/three.js'
+import {landscape} from '../world/landscape.js'
+import {observe} from '../world/observe.js'
+const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true})
+const progress=document.querySelector('input')
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))
+let frame=0
+function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
+const view=observe(document.body,schedule)
+document.body.append(document.querySelector('footer'))
+const shot=landscape(renderer,'lake',schedule,true)
+function draw(){
+ frame=0
+ shot.draw(progress.valueAsNumber/1000,0,1,view('lake'))
+ document.body.dataset.rocks=shot.scene.userData.shingle?'loaded':'pending'
+}
+function resize(){renderer.setSize(innerWidth,innerHeight);schedule()}
+window.addEventListener('resize',resize)
+progress.oninput=schedule
+resize()
+setInterval(()=>{if(!document.hidden&&!frame)shot.ripple()},55)
+</script></html>

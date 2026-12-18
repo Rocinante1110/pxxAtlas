@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {roadZ,roadY} from './tekes.js'
 import {bank} from './inlet.js'
 import {earth} from './groundcover.js'
 import {field} from './air.js'
@@ -33,9 +34,9 @@ export function lakeBasin(scene,r,name,coast,noise){
  const horizon=mountainLight(scene,r,inlet?-.18:south?1.1:.76)
  const water=new T.ShaderMaterial({
   uniforms:{
-   sayram:{value:name==='lake'},clock:{value:0},phase:{value:0}, horizon:{value:horizon.image.texture}, projection:{value:horizon.matrix},
-   deep:{value:new T.Color(inlet?0x245777:south?0x26677a:0x064e92)},
-   lagoon:{value:new T.Color(inlet?0x66a5a0:south?0x60a8a6:0x27b7bb)}
+   rain:{value:0},sayram:{value:name==='lake'},clock:{value:0},phase:{value:0}, horizon:{value:horizon.image.texture}, projection:{value:horizon.matrix},
+   deep:{value:new T.Color(inlet?0x205482:south?0x26677a:0x064e92)},
+   lagoon:{value:new T.Color(inlet?0x559da9:south?0x60a8a6:0x27b7bb)}
   },
   vertexShader:`varying vec3 pt; varying float depth;
    void main(){
@@ -45,7 +46,7 @@ export function lakeBasin(scene,r,name,coast,noise){
   fragmentShader:field+`
    varying vec3 pt;
    varying float depth;
-   uniform float phase,clock; uniform bool sayram;
+   uniform float phase,clock,rain; uniform bool sayram;
    uniform mat4 projection;
    uniform sampler2D horizon;
    uniform vec3 deep,lagoon;
@@ -63,7 +64,7 @@ export function lakeBasin(scene,r,name,coast,noise){
     float edge=depth+bands*1.6;
     if(!sayram){
     vec2 q=vec2(p.x*.62-p.y*.61,p.x*.72+p.y*.58);
-    q.y+=.52*bands+.087*sin(p.x*1.4)+phase*.067;
+    q.y+=.14*clock+.52*bands+.087*sin(p.x*1.4)+phase*.067;
     float chop=valueNoise(q*vec2(.47,2.9))-.5;
     float ripple=valueNoise(q*vec2(1.36,6.78)+vec2(phase*.31,2.*chop))-.5;
     float micro=valueNoise(q*vec2(3.7,17.)+chop*2.)-.5;
@@ -75,7 +76,7 @@ export function lakeBasin(scene,r,name,coast,noise){
     uv+=vec2(chop*.008,wave*.067)*(.72+bands);
     vec3 reflection=texture2D(horizon,clamp(uv,.002,.998)).rgb;
     float fresnel=.06+.61*pow(1.-clamp(eye.y+wave*.085,0.,1.),5.);
-    col=mix(base,reflection*vec3(.64,.82,.98),fresnel);
+    col=mix(base,reflection*vec3(.68,.83,1.),fresnel);
     col*=1.+wave*.36+bands*.08;
     col+=vec3(.48,.62,.69)*smoothstep(.34,.61,wave)*local;
     col+=vec3(.42,.52,.56)*smoothstep(.16,.35,wave+.15)*(1.-smoothstep(.1,1.7,depth));
@@ -104,17 +105,18 @@ export function lakeBasin(scene,r,name,coast,noise){
      vec3 body=mix(vec3(.015,.524,.484),vec3(.002,.079,.252),pool);
      body=mix(body,vec3(.205,.516,.445),.67*(1.-smoothstep(0.,3.,edge)));
      body+=vec3(.026,.129,.087)*shoal*(.43+.57*crest);
-     col=mix(body,reflected*vec3(.725,.898,1.),.068+.65*grazing);
+     col=mix(body,reflected*vec3(.77,.91,1.),.085+.65*grazing);
      col*=.88+.21*valueNoise(p*vec2(.021,.053));
      col*=.94+.24*slope+.13*bands;
      float track=exp(-52.*pow(abs(gaze.x-.805+.06*roll),2.));
      float gloss=(track+.72*exp(-32.*pow(abs(gaze.x-1.42+.055*roll),2.)))*exp(-8.*abs(eye.y-.135));
      float sparkle=smoothstep(.36,.61,slope+crossWave*.07);
-     col+=vec3(1.,.945,.76)*(gloss*(.051+sparkle*2.43)+.083*sparkle);
+     col+=vec3(1.,.945,.76)*(gloss*(.072+sparkle*3.75)+.042*sparkle);
      float tide=depth+.17*sin(clock*1.67+wind.x*.5)+.42*crest+.21*roll;
      float lace=(1.-smoothstep(.09,.47,abs(tide-.71)))*smoothstep(.19,.76,shelf+fine*.38);
      col+=vec3(.57,.79,.74)*(.59*lace+.35*(1.-smoothstep(.12,1.12,tide)));
     }
+    col=mix(col,vec3(.034,.089,.134)+col*.21,rain);
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
    }`
@@ -123,7 +125,8 @@ export function lakeBasin(scene,r,name,coast,noise){
  const surface=inlet ? basin(scene,noise) : littoral(coast)
  const lake=new T.Mesh(surface,water)
  scene.add(lake)
- return u=>{
+ return (u,rain=0)=>{
+  water.uniforms.rain.value=rain
   water.uniforms.phase.value=u*19
   water.uniforms.clock.value=performance.now()*.001
  }
@@ -159,18 +162,24 @@ function basin(scene,noise){
   }
   const fold=noise(x*.047+2,z*.035)*.7+noise(x*.139,z*.127)*.3
   const rise=smooth(-z,-27,62)
-  const y=seaLevel+d*(.028+rise*(.08+.24*fold))+
+  const ribs=Math.abs(noise(.13*x+.06*z,z*.049)-.5)
+  const spur=smooth(d,2,29)*rise*(.4-ribs)*9
+  const base=seaLevel+spur+d*(.023+rise*(.07+.19*fold))+
    smooth(d,0,39)*(fold*5+rise*5*noise(x*.053,z*.06))
+  const shelf=1-smooth(Math.abs(z-roadZ(x)),6.4,25)
+  const corridor=shelf*smooth(d,1,9)*(1-smooth(Math.abs(x),140,165))
+  const y=T.MathUtils.lerp(base,roadY(x),corridor)
   pos.setY(i,y)
-  c.copy(wet).lerp(green,fold).lerp(dry,smooth(y,1.8,14))
-  c.lerp(sand,(1-smooth(Math.abs(d),0,3))*.86)
-  c.multiplyScalar(.78+.26*fold+.12*noise(x*.31,z*.65)).toArray(colors,i*3)
+  c.copy(wet).lerp(green,fold).lerp(dry,smooth(y,2.2,13)*(.23+.77*rise))
+  c.lerp(sand,(1-smooth(Math.abs(d),0,2))*.62)
+  c.lerp(green,(1-smooth(Math.abs(d-4),0,7))*(1-rise)*.85)
+  c.multiplyScalar(.8-.27*ribs*rise+.26*fold+.12*noise(x*.31,z*.65)).toArray(colors,i*3)
   g.attributes.position.setY(i,seaLevel)
-  g.attributes.uv.setX(i,-d*.72)
+  g.attributes.uv.setX(i,-d*.91)
  }
  land.setAttribute('color',new T.BufferAttribute(colors,3))
  land.computeVertexNormals()
- const soil=new T.MeshLambertMaterial({vertexColors:true})
+ const soil=new T.MeshStandardMaterial({vertexColors:true,roughness:.88,envMapIntensity:.47})
  earth(soil,0)
  scene.add(new T.Mesh(land,soil))
  return g

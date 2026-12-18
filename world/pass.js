@@ -42,19 +42,20 @@ export function passHeight(x, z, road, level, noise) {
   if (dry > 0) {
     // Narrow transverse gullies interrupt the crest and broaden at the toe.
     const gully = abs(noise(.088*x + .051*z, .137*z - .029*x) - .5)
-    const cut = .23*(roll-.5) - .27*groove - .19*(gully-.24) + .065*grit
+    const cut = .31*(roll-.5) - .42*groove - .33*(gully-.24) + .065*grit
     for (const [cx, cz, width, length, height, skew] of spurs) {
       const v = (z-cz)/length
       if (abs(v) > 1.7) continue
       const u = (x-cx - skew*(z-cz))/width
       if (abs(u) > 1.7) continue
-      const r = sqrt(u*u + v*v) - cut
+      const crease = abs(.81*u+.55*v)
+      const r = .66*sqrt(u*u + v*v)+.34*max(abs(u),abs(v),crease) - cut
       const talus = 1-smoothstep(r,.32,1.63)
       const spine = abs(.7*u - .38*v + .4*roll - .29)
       const bluff = 1-smoothstep(r,.29+.23*v,1.05)
       rock = max(rock, height*(.28*talus + .72*bluff*(1-.49*spine)))
     }
-    rock *= 1.03 + .23*roll + .089*grit - .27*groove - .24*gully
+    rock *= 1.08 + .26*roll + .085*grit - .44*groove - .35*gully
     rock += bank*(.065 + .18*swell + .14*roll - .15*groove)
       + .54*grit + 1.7*(roll-.41) + .83*groove
   }
@@ -80,6 +81,8 @@ export function passTint(x, y, z, noise, road) {
     const patina = .55*clouds + .27*patch + .18*grain
     stone.lerp(sand, .57*smoothstep(patina,.43,.9) + .4*smoothstep(-z,100,188))
     stone.lerp(clay, .83*(1-smoothstep(y+.63*grain,1.35,4.3)))
+    const seam = Math.sin(3.4*y + .51*x - .24*z + 2.3*patch)
+    stone.multiplyScalar(1-.23*smoothstep(seam,.47,1)*smoothstep(y,2,8))
     pasture.lerp(stone,dry)
   }
   return pasture.lerp(gravel, 1-smoothstep(d,4.1,6.2+2*patch))
@@ -164,5 +167,6 @@ export function dressPass(meadow, {batch, ground, road, noise}) {
     pos.setXYZ(i,x+.18*y,min(.58,y)+.17*z,z-.22*x*y)
   }
   g.computeVertexNormals()
-  batch(g,blocks)
+  g.userData.family="Shingle"
+  batch(g,blocks,true,new T.MeshStandardMaterial({roughness:.93,envMapIntensity:.52}))
 }
