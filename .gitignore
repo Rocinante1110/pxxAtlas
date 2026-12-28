@@ -10,11 +10,14 @@ Thumbs.db
 # Local originals, location-review material, and reproducible terrain cache
 assets/
 archive/
-# High-resolution generated artwork stays local; web assets are versioned
-design/*.png
+# Local design iterations and sandbox captures
+/design/
+/lens-demo/*
+!/lens-demo/sayram.html
 # Original-file inventories contain local paths and precise source metadata
 public/media/sources.json
 public/media/kalajun-sources.json
 public/media/journey/sources.json
 __pycache__/
 *.pyc
+/pulse-demo/
