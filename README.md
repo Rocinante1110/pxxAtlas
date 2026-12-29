@@ -1,10 +1,20 @@
-# pxxAtlas · 拼西西新疆之旅
+<p align="center"><img src="docs/media/atlas-mark.svg" width="76" height="76" alt=""></p>
 
-一本可以沿着地图读的新疆影像游记。向下滚动照片，白色越野车沿路线前进；抵达景点，视角从三维沙盘降到湖岸、河谷和林间马道。
+<h1 align="center">pxxAtlas · 拼西西新疆之旅</h1>
 
-**[在线体验 ↗](https://pxx-travel.vercel.app/)** · [二维地图版](https://pxx-travel.vercel.app/?flat) · [本地运行](#本地运行) · [技术架构](ARCHITECTURE.md)
+<p align="center">一本随滚动展开的新疆影像游记<br>八天 · 七章 · 从伊犁河谷到博斯腾湖</p>
 
-[![新疆旅行封面，点击进入在线游记](public/media/journey/cover-valley-photo-1440.webp)](https://pxx-travel.vercel.app/)
+<p align="center"><a href="https://pxx-travel.vercel.app/"><strong>打开三维游记 ↗</strong></a>　·　<a href="https://pxx-travel.vercel.app/?flat">二维地图</a>　·　<a href="#本地运行">本地运行</a></p>
+
+<p align="center">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white">
+  <img alt="Three.js" src="https://img.shields.io/badge/Three.js-244b46?logo=threedotjs&amp;logoColor=white">
+  <a href="https://pxx-travel.vercel.app/"><img alt="在线游记 · Vercel" src="https://img.shields.io/badge/Vercel-在线游记-244b46?logo=vercel"></a>
+</p>
+
+[![赛里木湖实机画面：左侧湖边跃起的合影，右侧雪山、湖岸与环湖公路](docs/media/sayram.jpg)](https://pxx-travel.vercel.app/#photo-sayram-jump)
+
+*赛里木湖 · 左侧是湖边跃起的瞬间，右侧是沿岸展开的三维旅程。*
 
 ## 沿路线阅读
 
